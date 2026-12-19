@@ -1,0 +1,39 @@
+name: CI
+
+# Community Cloud redeploys the live app straight from master, so every push
+# and pull request runs the same checks before it can reach the audience.
+on:
+  push:
+    branches: [master, "claude/**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install
+        run: pip install -r requirements-dev.txt
+      - name: Lint (syntax errors and undefined or unused names)
+        run: ruff check --isolated --select E9,F src scripts tests app
+      - name: Tests with coverage
+        run: pytest -q --cov=src/uaagent --cov=app --cov-report=term-missing:skip-covered
+      - name: Known vulnerabilities in runtime dependencies
+        run: pip-audit -r requirements.txt --progress-spinner off
+      - name: App smoke test
+        run: |
+          streamlit run app/app.py --server.headless true --server.port 8599 &
+          for i in $(seq 1 30); do
+            curl -fsS http://localhost:8599/_stcore/health && exit 0
+            sleep 1
+          done
+          echo "Streamlit did not become healthy" && exit 1

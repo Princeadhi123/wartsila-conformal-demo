@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import html
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ for p in (SRC, ROOT / "app"):
 
 from uaagent.agent import (                              # noqa: E402
     KIND_LABEL,
-    MODE_LABEL,
+    MODE_LABEL,  # noqa: F401 (re-exported for the pages)
     LLMClient,
     explain,
     format_value,
@@ -36,7 +37,7 @@ from uaagent.alerts import (                              # noqa: E402
     marine_naive_alerts,
 )
 from uaagent.rag import KnowledgeBase                     # noqa: E402
-from uaagent.routing import MODE_DESCRIPTIONS, operator_load  # noqa: E402
+from uaagent.routing import MODE_DESCRIPTIONS, operator_load  # noqa: E402,F401 (re-exported)
 
 ART = ROOT / "artifacts"
 
@@ -49,9 +50,12 @@ SURFACE = "#111F2C"     # raised surfaces, widgets
 LINE = "#1E2E3D"        # hairlines, gridlines
 INK = "#E7EDF3"         # primary text
 INK2 = "#93A4B5"        # secondary text, axes, de-emphasised series
-INK3 = "#6B7D8F"        # tertiary marks
+INK3 = "#778A9D"        # tertiary marks (>= 4.5:1 on BG for text)
 BAND = "#4C9BE8"        # the estimate and its uncertainty band
-BAND_FILL = "rgba(76, 155, 232, 0.20)"
+# 38% fill plus 1-px edges in the band colour: the edge clears WCAG 1.4.11
+# (6.2:1 on BG) so the band survives a washed-out projector.
+BAND_FILL = "rgba(76, 155, 232, 0.38)"
+BAND_EDGE = {"color": BAND, "width": 1}
 BAND_LIGHT = "#8DBFF0"
 WATCH = "#F2A93B"       # status: watch (gather evidence)
 ALARM = "#EF5350"       # status: confirmed / failure
@@ -194,7 +198,7 @@ _CSS = f"""
   --ua-band:{BAND}; --ua-surface:{SURFACE}; --ua-bg:{BG}; }}
 [data-testid="stDecoration"] {{ display:none; }}
 [data-testid="stHeader"] {{ background:{BG}; border-bottom:1px solid {LINE}; }}
-[data-testid="stMainBlockContainer"] {{ max-width:1380px; padding-top:4.75rem;
+[data-testid="stMainBlockContainer"] {{ max-width:1380px; padding-top:4.25rem;
   padding-bottom:3rem; padding-left:2.5rem; padding-right:2.5rem; }}
 [data-testid="stHeaderActionElements"] {{ display:none; }}
 h1 {{ letter-spacing:-0.01em; padding-bottom:0.25rem !important; }}
@@ -266,11 +270,12 @@ code {{ font-size:0.8em; }}
 .ua-tag.good {{ color:{OK}; border-color:rgba(61, 214, 140, 0.4); }}
 .ua-panel-h {{ font-family:{FONT_NARROW}; font-weight:600; font-size:1rem; margin:0.1rem 0 0.15rem; }}
 .ua-panel-s {{ color:{INK2}; font-size:0.8125rem; margin:0 0 0.35rem; }}
+.ua-panel-m {{ font-family:{FONT}; font-weight:400; font-size:0.875rem; color:{INK2}; }}
 .ua-sep {{ border-top:1px solid {LINE}; padding-top:0.9rem; margin-top:0.6rem; }}
 
 /* advisory */
 .ua-confidence {{ background:rgba(76, 155, 232, 0.10); border-left:2px solid {BAND};
-  padding:0.6rem 0.9rem; border-radius:0 6px 6px 0; line-height:1.5; margin:0.25rem 0 0.75rem; }}
+  padding:0.6rem 0.9rem; border-radius:0 6px 6px 0; line-height:1.5; margin:0.25rem 0 0.5rem; }}
 .ua-label {{ color:{INK2}; font-size:0.8125rem; margin:0.6rem 0 0.1rem; }}
 
 /* minimal tables (selectors outrank Streamlit's markdown table rules) */
@@ -297,6 +302,44 @@ code {{ font-size:0.8em; }}
   max-width:80ch; margin:0.5rem 0 1rem; line-height:1.55; }}
 .ua-footer {{ color:{INK3}; font-size:0.8125rem; border-top:1px solid {LINE};
   padding-top:0.9rem; margin-top:2.5rem; max-width:none; }}
+
+/* primary buttons: dark text on the orange accent (7:1 instead of 2.6:1) */
+button[data-testid="stBaseButton-primary"],
+button[data-testid="stBaseButton-primary"] p,
+button[data-testid="stBaseButton-primary"] span {{ color:{BG} !important; }}
+button[data-testid="stBaseButton-primary"]:focus-visible {{
+  box-shadow:0 0 0 2px {BG}, 0 0 0 4px {INK} !important; }}
+
+/* replay-speed controls (keys ending in _speed_sel): label inline, left */
+[class*="speed_sel"] [data-testid="stButtonGroup"] {{ display:flex; flex-direction:row;
+  align-items:center; gap:0.5rem; }}
+[class*="speed_sel"] [data-testid="stWidgetLabel"] {{ margin:0; min-height:0; }}
+[class*="speed_sel"] [data-testid="stWidgetLabel"] p {{ color:{INK2}; font-size:0.875rem;
+  white-space:nowrap; }}
+
+/* glossary: one click away on every page, pinned to the header bar */
+.st-key-ua_glossary {{ position:fixed; top:0.6rem; right:4rem; z-index:999991;
+  width:auto !important; }}
+.st-key-ua_glossary button {{ min-height:2.1rem; padding:0.15rem 0.7rem; }}
+.ua-gloss dt {{ color:{INK}; font-weight:600; margin-top:0.55rem; }}
+.ua-gloss dd {{ color:{INK2}; margin:0.1rem 0 0; line-height:1.45; font-size:0.9rem; }}
+
+/* one-line "what to notice" callout above a live chart */
+.ua-notice {{ border-left:2px solid {BAND}; padding:0.3rem 0 0.3rem 0.8rem; color:{INK};
+  line-height:1.45; margin:0.1rem 0 0.4rem; min-height:2.1rem; font-size:0.95rem; }}
+.ua-notice .l {{ color:{INK2}; margin-right:0.4rem; }}
+
+/* advisory body: plain HTML, never model-written markdown */
+.ua-adv-h {{ font-family:{FONT_NARROW}; font-size:1.25rem; font-weight:600; line-height:1.3;
+  color:{INK}; margin:0.15rem 0 0.45rem; }}
+.ua-tier {{ line-height:1.5; margin:0 0 0.5rem; color:{INK}; }}
+.ua-tier b {{ font-weight:600; }}
+.ua-adv-list {{ padding-left:1.15rem; margin:0.1rem 0 0.5rem; }}
+.ua-adv-list li {{ margin:0 0 0.35rem; line-height:1.5; }}
+.ua-adv-list li::marker {{ color:{INK2}; }}
+.ua-src {{ color:{INK2}; border:1px solid {LINE}; border-radius:4px; padding:0 0.3rem;
+  font-size:0.75rem; margin-left:0.3rem; white-space:nowrap; font-variant-numeric:tabular-nums; }}
+.ua-switch {{ color:{INK}; font-weight:500; }}
 """
 
 
@@ -326,6 +369,9 @@ def marker(kind: str, size: int = 10) -> str:
                 f'stroke="{WATCH}" stroke-width="1.8"/>')
     elif kind == "alarm":
         body = f'<path d="M{s/2} 1 {s-0.6} {s-1} 0.6 {s-1}Z" fill="{INK2}"/>'
+    elif kind == "alarm_false":
+        body = (f'<path d="M{s/2} 1.8 {s-1.4} {s-1.4} 1.4 {s-1.4}Z" fill="none" '
+                f'stroke="{INK2}" stroke-width="1.6"/>')
     else:
         body = f'<circle cx="{s/2}" cy="{s/2}" r="{s/2-1.2}" fill="{OK}"/>'
     return (f'<svg class="ua-mk" width="{s}" height="{s}" viewBox="0 0 {s} {s}" '
@@ -418,22 +464,23 @@ def style_fig(fig: go.Figure, height: int, *, legend: bool = True,
         margin={"l": 8, "r": 16, "t": top if top is not None else (34 if legend else 10),
                 "b": bottom},
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-        font={"family": FONT, "size": 13, "color": INK2},
+        font={"family": FONT, "size": 14, "color": INK2},
         hoverlabel={"bgcolor": SURFACE, "bordercolor": LINE,
-                    "font": {"family": FONT, "size": 13, "color": INK}},
+                    "font": {"family": FONT, "size": 14, "color": INK}},
         hovermode=hovermode,
         showlegend=legend,
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.0, "x": 0,
-                "xanchor": "left", "font": {"size": 12.5, "color": INK2},
+                "xanchor": "left", "font": {"size": 13.5, "color": INK2},
                 "bgcolor": "rgba(0,0,0,0)", "itemclick": False,
                 "itemdoubleclick": False, "traceorder": "normal"},
     )
+    # chart text >= 13 px: readable on a meeting-room screen
     fig.update_xaxes(showgrid=False, zeroline=False, showline=True, linecolor=LINE,
-                     ticks="", tickfont={"size": 12, "color": INK2},
-                     title_font={"size": 12.5, "color": INK2})
+                     ticks="", tickfont={"size": 13, "color": INK2},
+                     title_font={"size": 13.5, "color": INK2})
     fig.update_yaxes(showgrid=True, gridcolor=LINE, gridwidth=1, zeroline=False,
-                     showline=False, ticks="", tickfont={"size": 12, "color": INK2},
-                     title_font={"size": 12.5, "color": INK2})
+                     showline=False, ticks="", tickfont={"size": 13, "color": INK2},
+                     title_font={"size": 13.5, "color": INK2})
     return fig
 
 
@@ -442,7 +489,7 @@ def ref_line(fig: go.Figure, y: float, text: str, *, row=None, col=None,
     """Reference line (threshold, target): dashed secondary ink, named at the end."""
     kw = {} if row is None else {"row": row, "col": col}
     fig.add_hline(y=y, line={"color": INK2, "width": 1.25, "dash": "dash"},
-                  annotation={"text": text, "font": {"size": 12, "color": INK2},
+                  annotation={"text": text, "font": {"size": 13, "color": INK2},
                               "bgcolor": "rgba(12, 23, 34, 0.75)"},
                   annotation_position=position, layer="below", **kw)
 
@@ -455,6 +502,10 @@ def marker_style(kind: str, size: int = 11) -> dict:
     if kind == "watch":
         return {"symbol": "diamond-open", "size": size, "color": WATCH,
                 "line": {"color": WATCH, "width": 2}}
+    if kind == "alarm_false":
+        # a conventional alarm the simulator truth shows was false: hollow
+        return {"symbol": "triangle-up-open", "size": size, "color": INK2,
+                "line": {"color": INK2, "width": 2}}
     return {"symbol": "triangle-up", "size": size, "color": INK2, "line": ring}
 
 
@@ -498,55 +549,280 @@ def reserve_chart_space(heights: dict[str, int]) -> None:
 # ---------------------------------------------------------------------------
 
 def render_confidence(text: str) -> None:
-    st.markdown(f'<div class="ua-confidence">{esc(text)}</div>',
+    st.markdown(f'<div class="ua-confidence">{safe_html(text)}</div>',
                 unsafe_allow_html=True)
 
 
-def render_advisory(alert: dict, mode: str) -> None:
-    """Render a full Explanation for one alert."""
-    llm = get_llm_client()
-    ex = explain_cached(
-        alert, mode,
-        llm_base_url=llm.base_url if llm else "",
-        llm_model=llm.model if llm else "",
-        _llm=llm,
-    )
-    st.markdown(f"#### {ex.headline}")
+# ---------------------------------------------------------------------------
+# Query parameters
+# ---------------------------------------------------------------------------
+
+def qp_int(name: str, lo: int, hi: int) -> int | None:
+    """Integer query parameter clamped to [lo, hi].
+
+    Returns None when the parameter is absent or unreadable ("abc", "nan",
+    "inf"); "3.5" rounds, "-5" and "1e9" clamp. A malformed deep link must
+    never raise in front of an audience.
+    """
+    try:
+        raw = st.query_params.get(name)
+    except Exception:
+        return None
+    if raw is None:
+        return None
+    try:
+        v = float(str(raw).strip())
+    except (TypeError, ValueError):
+        return None
+    if v != v or v in (float("inf"), float("-inf")):
+        return None
+    return int(max(lo, min(hi, round(v))))
+
+
+# ---------------------------------------------------------------------------
+# Text safety: model-written text is shown as plain text, never as markdown
+# ---------------------------------------------------------------------------
+
+_MD_DEF = re.compile(r"^\s*\[[^\]]+\]:\s*\S+.*$", re.M)
+_MD_IMAGE = re.compile(r"!\[[^\]]*\]\s*(?:\([^)]*\)|\[[^\]]*\])")
+_MD_LINK = re.compile(r"\[([^\]]*)\]\s*(?:\([^)]*\)|\[[^\]]*\])")
+_AUTOLINK = re.compile(r"<[a-z][a-z0-9+.-]*:[^>\s]*>", re.I)
+_BARE_URL = re.compile(
+    r"(?:\b[a-z][a-z0-9+.-]*://|\bwww\.|\b(?:data|javascript|vbscript):)\S+",
+    re.I)
+
+
+def plain_text(text) -> str:
+    """Strip markdown images and links (keeping link text), autolinks and
+    bare URLs, and fold whitespace so the text cannot leave an HTML block."""
+    s = str(text)
+    s = _MD_DEF.sub("", s)
+    s = _MD_IMAGE.sub("", s)
+    s = _MD_LINK.sub(r"\1", s)
+    s = _AUTOLINK.sub("", s)
+    s = _BARE_URL.sub("(link removed)", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def safe_html(text) -> str:
+    return esc(plain_text(text))
+
+
+# ---------------------------------------------------------------------------
+# Alert wording: plain-language tiers with an expected response
+# ---------------------------------------------------------------------------
+
+# marine alerts carry a HEALTH coefficient (1 = as new), so name it as one
+HEALTH_LABEL = {"compressor_decay": "Compressor health",
+                "turbine_decay": "Turbine health"}
+
+_TIER_RESPONSE = {
+    ("marine", "watch", None): (
+        "Keep an eye on it. Compare the redundant readings over the next "
+        "hours; no intervention yet."),
+    ("marine", "confirmed", "compressor_decay"): (
+        "Plan a compressor wash at the next convenient stop."),
+    ("marine", "confirmed", "turbine_decay"): (
+        "Plan a turbine inspection at the next convenient stop."),
+    ("marine", "confirmed", None): (
+        "Plan an inspection at the next convenient stop."),
+    ("energy", "watch", "forecast_uncertainty_high"): (
+        "Keep an eye on it. Treat this forecast with extra care; no action "
+        "yet."),
+    ("energy", "watch", None): (
+        "Keep the reserve plan; check the next forecast."),
+    ("energy", "confirmed", "forecast_uncertainty_high"): (
+        "Plan conservatively until the forecast settles."),
+    ("energy", "confirmed", None): (
+        "Consider committing extra fast-start capacity."),
+}
+LOW_SPEED_RESPONSE = ("Hard to judge at this speed: the interval is wide. "
+                      "Check again at higher speed; no intervention yet.")
+ADVISORY_ONLY = {
+    "marine": "Advisory only: the ship's own alarm system stays in charge.",
+    "energy": "Advisory only: the control room's own systems stay in charge.",
+}
+
+
+# one name per energy flag across the app
+_KIND_DISPLAY = {"forecast_uncertainty_high": "Uncertain forecast"}
+
+
+def alert_kind_label(a: dict) -> str:
+    kind = a.get("kind", "")
+    if a.get("domain", "marine") == "marine" and kind in HEALTH_LABEL:
+        return HEALTH_LABEL[kind]
+    return _KIND_DISPLAY.get(kind) or KIND_LABEL.get(kind, kind)
+
+
+def low_speed_watch(a: dict) -> bool:
+    """True when a marine Watch fires only because the interval is wide.
+
+    With the interval at its typical width around the same estimate, the
+    lower edge would stay above the threshold: the plant is hard to observe
+    at this speed rather than shown to be degrading.
+    """
+    if a.get("domain") != "marine" or a.get("state") != "watch":
+        return False
+    ctx = a.get("context") or {}
+    w, t = ctx.get("interval_width"), ctx.get("typical_width")
+    try:
+        if not w or not t or w <= t:
+            return False
+        est, lo = float(a["estimate"]), float(a["lo"])
+        return est - (est - lo) * t / w > float(a["threshold"])
+    except (KeyError, TypeError, ValueError):
+        return False
+
+
+def tier_response(a: dict) -> str:
+    """The short expected response shown with every alert."""
+    if low_speed_watch(a):
+        return LOW_SPEED_RESPONSE
+    d, s, k = a.get("domain", "marine"), a.get("state", "watch"), a.get("kind")
+    return (_TIER_RESPONSE.get((d, s, k)) or _TIER_RESPONSE.get((d, s, None))
+            or _TIER_RESPONSE[("marine", "watch", None)])
+
+
+def tier_html(a: dict) -> str:
+    state = a.get("state", "watch")
+    word = _STATE_WORD.get(state, str(state).title())
+    return (f'<div class="ua-tier">{marker(state)}<b>{word}.</b> '
+            f'{esc(tier_response(a))}</div>')
+
+
+# ---------------------------------------------------------------------------
+# Advisory
+# ---------------------------------------------------------------------------
+
+def _offline_explanation(alert: dict, mode: str):
+    """The deterministic composer's advisory; never contacts an LLM."""
+    from uaagent import agent as A
+    fn = getattr(A, "explain_offline", None)
+    if callable(fn):
+        return fn(alert, load_kb(), mode=mode)
+    try:
+        import inspect
+        if "use_llm" in inspect.signature(A.explain).parameters:
+            return A.explain(alert, load_kb(), mode=mode, use_llm=False)
+    except (TypeError, ValueError):
+        pass
+    try:
+        caps = A._MODE_CAPS.get(mode, A._MODE_CAPS["standard"])
+        pool = A._retrieve_pool(alert, load_kb(), mode)
+        sources = A._select_sources(pool, caps[2],
+                                    ensure_log=(mode == "deep_dive"))
+        return A._explain_offline(alert, sources, pool, mode,
+                                  A._confidence_statement(alert))
+    except AttributeError:
+        return explain(alert, load_kb(), mode=mode, llm=None)
+
+
+@st.cache_data(show_spinner=False)
+def explain_offline_cached(alert: dict, mode: str):
+    return _offline_explanation(alert, mode)
+
+
+def text_provenance(ex) -> str:
+    """'Text: deterministic composer' or 'Text: LLM (<model>)'."""
+    src = getattr(ex, "text_source", None)
+    gen = str(getattr(ex, "generator", "") or "")
+    label = str(src or gen)
+    if "llm" not in label.lower():
+        return "Text: deterministic composer"
+    model = ""
+    if gen.lower().startswith("llm:"):
+        model = gen.split(":", 1)[1]
+    elif ":" in label:
+        model = label.split(":", 1)[1]
+    model = plain_text(model)
+    return f"Text: LLM ({model})" if model else "Text: LLM"
+
+
+def _llm_paused(llm) -> bool:
+    """True while the agent's circuit breaker holds the endpoint closed."""
+    from uaagent import agent as A
+    fn = getattr(A, "llm_paused", None)
+    try:
+        return bool(fn(llm)) if callable(fn) else False
+    except Exception:
+        return False
+
+
+def _ask_llm(flag: str) -> None:
+    st.session_state[flag] = True
+
+
+def render_advisory(alert: dict, mode: str, *, allow_llm: bool = False,
+                    key: str = "adv") -> None:
+    """Render the advisory for one alert.
+
+    The deterministic composer's advisory appears at once. A configured LLM
+    is asked only when allow_llm is True (pass it while the replay is
+    paused) and the user clicks "Ask LLM", so a live replay never waits on
+    a model. Every piece of text is rendered as escaped plain text.
+    """
+    ex = explain_offline_cached(alert, mode)
+    llm = get_llm_client() if allow_llm else None
+    flag = f"{key}_llm_{alert.get('id', '')}_{mode}"
+    if llm is not None and st.session_state.get(flag):
+        with st.spinner("Asking the LLM…"):
+            ex = explain_cached(
+                alert, mode,
+                llm_base_url=llm.base_url, llm_model=llm.model, _llm=llm)
+    st.markdown(
+        f'<div class="ua-adv-h">{safe_html(ex.headline)}</div>'
+        f'{tier_html(alert)}', unsafe_allow_html=True)
     if ex.fallback_reason:
         waited = (f" after {ex.llm_latency_seconds:.1f} s"
                   if ex.llm_latency_seconds is not None else "")
         st.warning(
-            f"Configured LLM advisory unavailable ({ex.fallback_reason})"
+            f"Configured LLM advisory unavailable ({plain_text(ex.fallback_reason)})"
             f"{waited} — showing the deterministic offline advisory instead."
         )
     render_confidence(ex.confidence_statement)
-    if ex.why:
-        st.markdown('<div class="ua-label">Why</div>', unsafe_allow_html=True)
-        st.markdown("\n".join(f"- {w}" for w in ex.why))
+    parts = []
     if ex.actions:
-        st.markdown('<div class="ua-label">Recommended actions</div>',
-                    unsafe_allow_html=True)
-        st.markdown("\n".join(
-            f"{i}. {a['text']} `{', '.join(a['source_ids'])}`"
-            for i, a in enumerate(ex.actions, 1)))
+        items = "".join(
+            f'<li>{safe_html(a.get("text", ""))}'
+            + "".join(f'<span class="ua-src">{safe_html(s)}</span>'
+                      for s in a.get("source_ids", []))
+            + "</li>" for a in ex.actions)
+        parts.append('<div class="ua-label">Recommended actions</div>'
+                     f'<ol class="ua-adv-list">{items}</ol>')
+    if ex.why:
+        why = ex.why if isinstance(ex.why, (list, tuple)) else [ex.why]
+        items = "".join(f"<li>{safe_html(w)}</li>" for w in why)
+        parts.append('<div class="ua-label">Why</div>'
+                     f'<ul class="ua-adv-list">{items}</ul>')
+    if parts:
+        st.markdown("".join(parts), unsafe_allow_html=True)
     with st.expander(f"Sources ({len(ex.sources)})", expanded=False):
         for h in ex.sources:
             st.markdown(
-                f"**{h.doc_id}** {h.title}, *{h.section}* "
-                f"({h.doc_type}, score {h.score:.2f})"
-            )
-            st.caption(h.text[:600])
-    caption = (
-        f"Generator: {ex.generator} · Mode: "
-        f"{MODE_LABEL.get(ex.mode, ex.mode)}"
-    )
+                f'<div><b>{safe_html(h.doc_id)}</b> {safe_html(h.title)}, '
+                f'<i>{safe_html(h.section)}</i> ({safe_html(h.doc_type)}, '
+                f'score {h.score:.2f})</div>', unsafe_allow_html=True)
+            st.caption(plain_text(h.text[:600]))
+    caption = (f"{text_provenance(ex)} · Numbers: computed, not generated. "
+               f"{ADVISORY_ONLY.get(alert.get('domain'), ADVISORY_ONLY['marine'])}")
     if ex.llm_latency_seconds is not None:
-        caption += (
-            f" · LLM request {ex.llm_latency_seconds:.1f} s "
-            "(original request; cached results reuse this timing)"
-        )
+        caption += (f" LLM request {ex.llm_latency_seconds:.1f} s "
+                    "(original request; cached results reuse this timing).")
     st.caption(caption)
+    if llm is not None and not st.session_state.get(flag):
+        paused = _llm_paused(llm)
+        st.button("Ask LLM", key=f"{flag}_btn", icon=":material/chat:",
+                  on_click=_ask_llm, args=(flag,), disabled=paused,
+                  help=("The language model failed repeatedly and is paused "
+                        "for a few minutes." if paused else
+                        "Reword this advisory with the configured language "
+                        "model. Numbers and tiers stay computed."))
 
+
+# ---------------------------------------------------------------------------
+# Alert feeds
+# ---------------------------------------------------------------------------
 
 def _short_time(a: dict) -> str:
     if a["domain"] == "energy":
@@ -558,17 +834,22 @@ def _short_time(a: dict) -> str:
 
 
 def ua_alert_label(a: dict) -> str:
-    kind = KIND_LABEL.get(a["kind"], a["kind"])
+    """One-line option label: when · tier · what and value."""
     d = a["domain"]
+    state = _STATE_WORD.get(a.get("state"), str(a.get("state", "")).title())
     est = format_value(a["estimate"], d)
+    if d == "marine" and a.get("kind") in HEALTH_LABEL:
+        return (f"{_short_time(a)} · {state} · {HEALTH_LABEL[a['kind']]} "
+                f"{est} (1 = as new)")
+    kind = alert_kind_label(a)
     lo, hi = format_value(a["lo"], d), format_value(a["hi"], d)
     unit = f" {a['unit']}" if a["unit"] else ""
-    return f"{_short_time(a)} · {kind} · {est} [{lo}, {hi}]{unit}"
+    return f"{_short_time(a)} · {state} · {kind} · {est} [{lo}, {hi}]{unit}"
 
 
 def _ua_row(a: dict) -> str:
     d = a["domain"]
-    kind = KIND_LABEL.get(a["kind"], a["kind"])
+    kind = alert_kind_label(a)
     unit = f" {a['unit']}" if a["unit"] else ""
     val = (f'{format_value(a["estimate"], d)} '
            f'[{format_value(a["lo"], d)}, {format_value(a["hi"], d)}]{unit}')
@@ -577,30 +858,53 @@ def _ua_row(a: dict) -> str:
             f'<span class="t">{esc(_short_time(a))}</span></div>')
 
 
-def render_ua_feed(alerts: list[dict], step: int, key: str,
-                   max_items: int = 8) -> dict | None:
-    """UA alert feed; returns the alert selected for the advisory."""
-    shown = [a for a in alerts if a["step"] <= step][::-1][:max_items]
+def _shown_alerts(alerts: list[dict], step: int, max_items: int) -> list[dict]:
+    return [a for a in alerts if a["step"] <= step][::-1][:max_items]
+
+
+def ua_feed_html(alerts: list[dict], step: int, max_items: int = 8,
+                 empty: str = "No alerts yet.") -> str:
+    """The alert feed as HTML (newest first), or the empty-state line."""
+    shown = _shown_alerts(alerts, step, max_items)
     if not shown:
-        st.markdown('<p class="ua-panel-s">No alerts yet. The agent raises a '
-                    'watch when the interval reaches the threshold.</p>',
-                    unsafe_allow_html=True)
+        return f'<p class="ua-panel-s">{esc(empty)}</p>'
+
+    return '<div class="ua-feed">' + "".join(_ua_row(a) for a in shown) + "</div>"
+
+
+def select_ua_alert(alerts: list[dict], step: int, key: str,
+                    max_items: int = 8, *, label: str = "Advisory for",
+                    label_visibility: str = "visible") -> dict | None:
+    """Selector for the advisory's alert; None before the first alert.
+
+    Defaults to the latest alert; a manual pick survives until the next new
+    alert arrives, then the selection snaps back to the newest.
+    """
+    shown = _shown_alerts(alerts, step, max_items)
+    if not shown:
         return None
-    st.markdown('<div class="ua-feed">' + "".join(_ua_row(a) for a in shown) + "</div>",
-                unsafe_allow_html=True)
-    # Default to the latest alert; a manual pick survives until the next new
-    # alert arrives, then the selection snaps back to the newest.
     latest = shown[0]["id"]
     if st.session_state.get(f"{key}_latest") != latest:
         st.session_state[f"{key}_latest"] = latest
         st.session_state[key] = 0
+    if st.session_state.get(key, 0) not in range(len(shown)):
+        st.session_state[key] = 0
     sel = st.selectbox(
-        "Advisory for",
+        label,
         options=list(range(len(shown))),
         format_func=lambda i: ua_alert_label(shown[i]),
-        key=key,
+        key=key, label_visibility=label_visibility,
     )
     return shown[sel]
+
+
+def render_ua_feed(alerts: list[dict], step: int, key: str,
+                   max_items: int = 8,
+                   empty: str = "No alerts yet.") -> dict | None:
+    """UA alert feed; returns the alert selected for the advisory."""
+    st.markdown(ua_feed_html(alerts, step, max_items, empty),
+                unsafe_allow_html=True)
+    return select_ua_alert(alerts, step, key, max_items)
 
 
 def render_naive_feed(naive: list[dict], step: int, show_truth: bool,
@@ -612,15 +916,119 @@ def render_naive_feed(naive: list[dict], step: int, show_truth: bool,
         return
     rows = []
     for a in shown[:max_items]:
-        kind = KIND_LABEL.get(a["kind"], a["kind"])
-        tag = ""
+        kind = HEALTH_LABEL.get(a["kind"], KIND_LABEL.get(a["kind"], a["kind"]))
+        tag, mk = "", "alarm"
         if show_truth:
-            tag = ('<span class="ua-tag bad">false alarm</span>' if a["is_false"]
-                   else '<span class="ua-tag good">true</span>')
+            if a["is_false"]:
+                tag, mk = '<span class="ua-tag bad">false alarm</span>', "alarm_false"
+            else:
+                tag = '<span class="ua-tag good">true</span>'
         rows.append(
-            f'<div class="ua-row"><span class="s">{marker("alarm")}Alarm</span>'
+            f'<div class="ua-row"><span class="s">{marker(mk)}Alarm</span>'
             f'<span><span class="k">{esc(kind)}</span><span class="v">'
             f'{a["estimate"]:.3f}, threshold {a["threshold"]}{tag}</span></span>'
             f'<span class="t">Hour {a["step"]}</span></div>')
     st.markdown('<div class="ua-feed">' + "".join(rows) + "</div>",
                 unsafe_allow_html=True)
+
+
+# ---------------------------------------------------------------------------
+# Advisory-mode router with hysteresis
+# ---------------------------------------------------------------------------
+
+_MODE_LEVEL = {"deep_dive": 0, "standard": 1, "focus": 2}
+_MODE_ENTER = {"standard": 0.25, "focus": 0.6}   # routing.operator_load
+MODE_DEADBAND = 0.1
+MODE_MIN_DWELL_HOURS = 24
+
+
+def route_mode(score: float, raw_mode: str, prev_mode: str | None,
+               hours_in_mode: float,
+               min_dwell: float = MODE_MIN_DWELL_HOURS) -> str:
+    """Advisory mode with hysteresis.
+
+    Escalation to a terser mode happens at once. Stepping down waits until
+    the current mode has held for min_dwell hours and the load has fallen
+    MODE_DEADBAND below the threshold that raised it, so the mode does not
+    flip every tick.
+    """
+    if prev_mode not in _MODE_LEVEL or raw_mode not in _MODE_LEVEL:
+        return raw_mode
+    if _MODE_LEVEL[raw_mode] >= _MODE_LEVEL[prev_mode]:
+        return raw_mode
+    if hours_in_mode < min_dwell:
+        return prev_mode
+    if score >= _MODE_ENTER.get(prev_mode, 0.0) - MODE_DEADBAND:
+        return prev_mode
+    return raw_mode
+
+
+# ---------------------------------------------------------------------------
+# Glossary
+# ---------------------------------------------------------------------------
+
+GLOSSARY = [
+    ("Health coefficient (kMc, kMt)",
+     "How healthy the compressor (kMc) or HP turbine (kMt) is: 1 = as new, "
+     "lower = more worn or fouled."),
+    ("90% interval (band)",
+     "The shaded range where the true value is expected in about 9 of 10 "
+     "hours."),
+    ("Coverage",
+     "How often the true value actually fell inside the interval. The target "
+     "is 90%."),
+    ("Conformal prediction",
+     "A way to size the interval from the model's past errors, so the stated "
+     "90% holds on data like the calibration data."),
+    ("CQR",
+     "Conformalized quantile regression: conformal prediction on top of a "
+     "model that already predicts a low and a high value."),
+    ("Drift-adaptive (ACI)",
+     "Adaptive conformal inference: the interval widens after recent misses "
+     "and narrows after recent hits, so coverage holds as conditions drift."),
+    ("Watch",
+     "Marine: the interval reaches the threshold; keep an eye on it, no "
+     "intervention yet. Energy: about twice the usual chance that load "
+     "exceeds committed capacity; keep the reserve plan."),
+    ("Confirmed",
+     "Marine: the whole interval is past the threshold; plan an inspection or "
+     "wash at the next convenient stop. Energy: about three times the usual "
+     "chance; consider committing extra fast-start capacity."),
+    ("Conventional alarm",
+     "Fires when the single best estimate crosses the threshold, ignoring how "
+     "uncertain it is."),
+    ("Operator load and advisory mode",
+     "A 0–1 score from the number of active and new alerts. It sets the "
+     "advisory's length: Focus when busy, Standard, or Deep dive with time "
+     "to read."),
+    ("Fuel penalty",
+     "Extra fuel cost per day implied by the two health intervals at the "
+     "current speed and the fuel price in Settings. Illustrative; not "
+     "modelled below 9 kn, where the simulator runs a different control "
+     "regime."),
+    ("Residual load",
+     "Electricity demand minus wind power: what the other plants must "
+     "cover."),
+    ("Committed capacity",
+     "The median forecast plus a fixed reserve ({reserve} in this demo): "
+     "the capacity planned for that hour."),
+    ("Uncertain forecast",
+     "Energy flag: the forecast interval is unusually wide, so plan with "
+     "extra care."),
+]
+
+
+def glossary() -> None:
+    """Glossary popover pinned to the header bar, one click away."""
+    try:
+        reserve = (f"{float(load_energy_metrics()['reserve']['static_reserve_mw']):,.0f}"
+                   " MW")
+    except Exception:
+        reserve = "a fixed amount"
+    with st.container(key="ua_glossary"):
+        with st.popover("Glossary", icon=":material/menu_book:"):
+            st.markdown(
+                '<dl class="ua-gloss">' + "".join(
+                    f"<dt>{esc(t)}</dt><dd>{esc(d.replace('{reserve}', reserve))}</dd>"
+                    for t, d in GLOSSARY)
+                + "</dl>", unsafe_allow_html=True)

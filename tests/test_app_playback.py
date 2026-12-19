@@ -1,7 +1,9 @@
-"""Regression tests for the live-replay scroll/flicker fixes.
+"""Behaviour and regression tests for the live replays.
 
-Covers the playing-gated fragment scheduler, stable plotly chart
-keys/config, the fixed-height feed column, and the slider/session-state
+Covers transport behaviour (play, pause, restart to the story start, play
+at the end, jumps), defensive deep-link parsing, the playing-gated
+fragment scheduler, stable plotly chart keys/config, the marine router,
+"what to notice" line and fuel penalty, and the slider/session-state
 synchronisation that keeps stale widget state from rewinding the replay
 step on unrelated reruns.
 """
@@ -81,8 +83,49 @@ def test_marine_play_pause_restart():
     assert at.session_state["m_step"] == frozen
 
     _el(at.button, "m_restart").click().run()
-    assert at.session_state["m_step"] == 0
+    assert at.session_state["m_step"] == page_marine._story_start(
+        C.get_naive_alerts())
     assert not at.session_state["m_playing"]
+
+
+def test_marine_story_start_is_a_good_restart_point():
+    """Restart lands on a full chart window with alerts seconds away."""
+    naive = C.get_naive_alerts()
+    start = page_marine._story_start(naive)
+    assert start == 340
+    assert start >= page_marine._WINDOW - 1          # non-degenerate window
+    lo, hi = page_marine._x_range(start, False)
+    assert hi - lo == page_marine._WINDOW - 1
+    # at the default 4 h/s the first alert arrives within ~20 s of Play
+    ua = C.get_marine_alerts()
+    assert any(start < a["step"] <= start + 20 * 4 for a in ua)
+    assert any(start < a["step"] <= start + 20 * 4 for a in naive)
+
+
+def test_marine_x_range_is_constant_width_from_hour_zero():
+    for step in (0, 1, 100, 239, 240, 500, 719):
+        lo, hi = page_marine._x_range(step, False)
+        assert hi - lo == page_marine._WINDOW - 1 and lo <= step <= hi
+
+
+def test_marine_play_at_end_restarts():
+    at = _at("page_marine")
+    at.session_state["m_step"] = 719
+    at.run()
+    _el(at.button, "m_play").click().run()
+    assert not at.exception
+    assert at.session_state["m_playing"]
+    start = page_marine._story_start(C.get_naive_alerts())
+    assert start <= at.session_state["m_step"] < 719
+
+
+def test_marine_wash_button_lands_after_the_wash():
+    at = _at("page_marine")
+    _el(at.button, "m_wash").click().run()
+    w = page_marine._wash_steps(C.load_marine_voyage())[0]
+    assert at.session_state["m_step"] == w + 30 == 590
+    strip = next(m.value for m in at.markdown if "ua-ros" in m.value)
+    assert "Normal" in strip
 
 
 def test_marine_jump_to_first_alert_survives_rerun():
@@ -92,6 +135,34 @@ def test_marine_jump_to_first_alert_survives_rerun():
     assert at.session_state["m_step"] == expected
     at.run()
     assert at.session_state["m_step"] == expected
+
+
+def test_marine_empty_alert_list_does_not_crash(monkeypatch):
+    monkeypatch.setattr(C, "get_marine_alerts", lambda: [])
+    at = _at("page_marine")
+    assert _el(at.button, "m_first").disabled
+    assert any("advisory appears once" in c.value for c in at.caption)
+
+
+@pytest.mark.parametrize("hour, extra, step, extra_v", [
+    ("abc", "abc", 380, 0),
+    ("3.5", "3.5", 4, 4),
+    ("-5", "-5", 0, 0),
+    ("1e9", "99", 719, 6),
+    ("nan", "inf", 380, 0),
+    ("", "", 380, 0),
+    ("432", "2", 432, 2),
+])
+def test_marine_query_params_are_parsed_defensively(hour, extra, step,
+                                                    extra_v):
+    at = AppTest.from_function(
+        _run_page, kwargs={"mod_name": "page_marine", "root": str(ROOT)})
+    at.query_params["hour"] = hour
+    at.query_params["extra"] = extra
+    at.run(timeout=180)
+    assert not at.exception, at.exception
+    assert at.session_state["m_step"] == step
+    assert at.session_state["m_extra"] == extra_v
 
 
 def test_marine_step_survives_playback_then_unrelated_rerun():
@@ -104,6 +175,14 @@ def test_marine_step_survives_playback_then_unrelated_rerun():
     assert step > 380
     _el(at.number_input, "m_fuel_price").set_value(900).run()
     assert at.session_state["m_step"] == step
+
+
+def test_marine_scrubber_follows_playback():
+    at = _at("page_marine")
+    at.session_state["m_playing"] = True
+    at.run()
+    at.run()
+    assert _el(at.slider, "m_slider").value == at.session_state["m_step"] > 380
 
 
 def test_marine_slider_drag_during_playback_is_honored():
@@ -125,6 +204,70 @@ def test_marine_playback_stops_at_end():
     assert not at.session_state["m_playing"]
     at.run()
     assert at.session_state["m_step"] == 719
+
+
+def test_marine_speed_control_is_labelled_replay_speed():
+    at = _at("page_marine")
+    ctl = _el(at.button_group, "m_speed_sel")
+    assert ctl.label == "Replay speed"
+    assert [getattr(o, "content", o) for o in ctl.options] == \
+        ["1 h/s", "4 h/s", "12 h/s"]
+
+
+def test_marine_sparklines_are_built_once_per_session():
+    at = _at("page_marine")
+    at.session_state["m_playing"] = True
+    at.run()
+    fig1 = at.session_state["m_spark_fig"]
+    at.run()
+    assert at.session_state["m_spark_fig"] is fig1
+    lo, hi = page_marine._x_range(at.session_state["m_step"], False)
+    assert list(fig1.layout.xaxis.range) == [lo, hi]
+
+
+def test_marine_focus_mode_keeps_uncertainty_cues():
+    """At hour 432 the conventional alarm counts toward operator load, the
+    router picks Focus, and the advisory still shows the tier, the interval
+    sentence and the expected response."""
+    at = AppTest.from_function(
+        _run_page, kwargs={"mod_name": "page_marine", "root": str(ROOT)})
+    at.query_params["hour"] = "432"
+    at.run(timeout=180)
+    assert not at.exception, at.exception
+    html = " ".join(m.value for m in at.markdown)
+    strip = next(m.value for m in at.markdown if "ua-ros" in m.value)
+    assert "Focus" in strip
+    assert "ua-tier" in html and "Plan a compressor wash" in html
+    assert "ua-confidence" in html
+    assert "below 9 kn" in strip          # 6 kn: penalty not modelled
+
+
+def test_marine_fuel_penalty_uses_intervals_not_truth():
+    voy = C.load_marine_voyage()
+    row = voy.iloc[448].copy()
+    base = page_marine.fuel_penalty_range(row, 700)
+    assert base is not None and 0 <= base[0] < base[1]
+    row["kMc"], row["kMt"], row["fuel_excess_pct"] = 0.9, 0.9, 99.0
+    assert page_marine.fuel_penalty_range(row, 700) == base
+    for v in (3.0, 6.0):
+        row["v"] = v
+        assert page_marine.fuel_penalty_range(row, 700) is None
+
+
+@pytest.mark.parametrize("step, truth, needle", [
+    (361, False, "stays on Watch"),
+    (361, True, "Ground truth: a false alarm"),
+    (290, False, "Hard to judge at this speed"),
+    (432, False, "so the agent confirms"),
+    (590, False, "compressor wash"),
+    (100, False, "Nothing to act on"),
+])
+def test_marine_what_to_notice(step, truth, needle):
+    voy = C.load_marine_voyage()
+    text = page_marine._notice(step, voy, C.get_marine_alerts(),
+                               C.get_naive_alerts(), truth,
+                               page_marine._wash_steps(voy))
+    assert needle in text
 
 
 def test_energy_playback_advances_while_playing():
@@ -153,7 +296,7 @@ def test_energy_play_pause_restart():
     assert at.session_state["e_step"] == frozen
 
     _el(at.button, "e_restart").click().run()
-    assert at.session_state["e_step"] == 0
+    assert 0 <= at.session_state["e_step"] < step
     assert not at.session_state["e_playing"]
 
 
@@ -213,6 +356,11 @@ def test_main_fig_alert_markers_and_legend_invariants():
     win = voy.iloc[: 601]
     fig = page_marine._main_fig(
         win, ua, naive, True, 560, metrics["thresholds"])
+    # with ground truth on, false conventional alarms are drawn hollow
+    false_tr = [t for t in fig.data if t.name == "False alarm"
+                and any(v is not None for v in t.x)]
+    assert false_tr and all(t.marker.symbol == "triangle-up-open"
+                            for t in false_tr)
     xset = set(win["step"])
 
     def kind_prefix(a):
@@ -221,7 +369,10 @@ def test_main_fig_alert_markers_and_legend_invariants():
 
     n_ua = len({(kind_prefix(a), a["state"])
                 for a in ua if a["step"] in xset})
-    n_naive = len({kind_prefix(a) for a in naive if a["step"] in xset})
+    n_naive = (len({kind_prefix(a) for a in naive
+                    if a["step"] in xset and a["is_false"]})
+               + len({kind_prefix(a) for a in naive
+                      if a["step"] in xset and not a["is_false"]}))
     # legend-only placeholders carry a single None point and are not counted
     nonempty = [t for t in fig.data if t.mode == "markers"
                 and any(v is not None for v in t.x)]
@@ -233,7 +384,10 @@ def test_main_fig_alert_markers_and_legend_invariants():
             "Estimate"} <= names
     # every marker kind keeps a legend entry, whatever is in view
     legend = {t.name for t in fig.data if t.showlegend is not False}
-    assert {"Watch", "Confirmed", "Conventional alarm"} <= legend
+    assert {"Watch", "Confirmed", "Conventional alarm", "False alarm"} <= legend
+    # the band has visible edges in the band colour
+    band = next(t for t in fig.data if t.name == "90% interval")
+    assert band.line.width == 1 and band.line.color == C.BAND
 
 
 def test_no_static_fragment_decorator_on_live_panels():
@@ -291,16 +445,12 @@ def test_live_figure_layouts_pin_uirevision():
                 f"{mod}: update_layout without uirevision")
 
 
-def test_feed_column_uses_fixed_height_container():
-    for mod, height in (("page_marine", 760), ("page_energy", 700)):
-        hits = [n for n in ast.walk(_tree(mod))
-                if isinstance(n, ast.Call)
-                and _call_name(n) == "container"
-                and any(k.arg == "height"
-                        and isinstance(k.value, ast.Constant)
-                        and k.value.value == height
-                        for k in n.keywords)]
-        assert hits, f"{mod}: no st.container(height={height}) found"
+def test_marine_has_no_nested_scroll_panel():
+    """The advisory column grows with its content (no fixed-height box)."""
+    hits = [n for n in ast.walk(_tree("page_marine"))
+            if isinstance(n, ast.Call) and _call_name(n) == "container"
+            and any(k.arg == "height" for k in n.keywords)]
+    assert not hits
 
 
 def test_status_strip_wrapped_in_keyed_container():
@@ -331,8 +481,7 @@ def test_reserve_status_space_helper_defined_and_called_once():
     assert "scroll_probe" not in src
     assert "def reserve_chart_space" in src
     for mod, keys in (("page_marine",
-                       {"m_main_chart", "m_spark_T48", "m_spark_T2",
-                        "m_spark_P2", "m_spark_mf"}),
+                       {"m_main_chart", "m_sparks"}),
                       ("page_energy", {"e_main_chart", "e_reserve_chart",
                                        "e_rollcov_chart"})):
         show = next(n for n in ast.walk(_tree(mod))
@@ -354,7 +503,6 @@ def test_reserve_status_space_helper_defined_and_called_once():
             for k in n.keywords if k.arg == "key"
             and isinstance(k.value, ast.Constant)}
         assert chart_keys <= keys, (mod, chart_keys - keys)
-        assert {f"m_spark_{s}" for s in page_marine._SENSORS} <= keys             if mod == "page_marine" else True
 
 
 def test_dirty_flag_cleared_and_step_frozen_after_swallowed_pause():

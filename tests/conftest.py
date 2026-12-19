@@ -23,4 +23,9 @@ def _scalar_safe_value(self):
     return v if isinstance(v, list) else [v]
 
 
-_et.ButtonGroup.value = property(_scalar_safe_value)
+# Newer test harnesses handle single-select button groups themselves; patching
+# them would turn the scalar selection into a list.
+import streamlit as _st  # noqa: E402
+
+if tuple(int(x) for x in _st.__version__.split(".")[:2]) < (1, 68):
+    _et.ButtonGroup.value = property(_scalar_safe_value)

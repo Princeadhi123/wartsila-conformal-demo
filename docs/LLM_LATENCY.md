@@ -3,6 +3,13 @@
 Measured locally on 2026-11-10 using the CSC Aitta API and the existing
 standard-mode advisory prompt. No credentials are included in this report.
 
+> **Since then:** these measurements used the earlier 30-second inactivity
+> timeout inside the replay loop. The app now shows the offline advisory at
+> once and asks the LLM only when the replay is paused and "Ask LLM" is
+> pressed. Each request has a 10-second wall-clock deadline
+> (`UAA_LLM_TIMEOUT`, capped at 15 s). After a failure, LLM calls pause for
+> 3 minutes. There are at most 12 requests a minute per process.
+
 ## Method
 
 - Same first confirmed marine alert from the committed voyage artifacts.

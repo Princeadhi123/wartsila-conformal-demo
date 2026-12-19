@@ -5,6 +5,9 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import common as C
+import stats as S
+
+_EDGE = getattr(C, "BAND_EDGE", {"width": 0})   # band outline, if the theme has one
 
 _HERO = (300, 470)   # voyage hours shown in the hero chart
 
@@ -18,7 +21,7 @@ def _hero_fig() -> go.Figure:
     fig = go.Figure()
     fig.add_trace(go.Scatter(
         x=x + x[::-1], y=list(w["kMc_hi"]) + list(w["kMc_lo"])[::-1],
-        fill="toself", fillcolor=C.BAND_FILL, line={"width": 0},
+        fill="toself", fillcolor=C.BAND_FILL, line=_EDGE,
         hoverinfo="skip", name="90% interval"))
     fig.add_trace(go.Scatter(
         x=x, y=w["kMc_mu"], mode="lines", name="Estimate",
@@ -76,37 +79,79 @@ def _hero_fig() -> go.Figure:
     return fig
 
 
+_NOT_AFFILIATED = ("Independent university research demo on public data. "
+                   "Not a Wärtsilä product or service.")
+
+
+def _marine_link() -> None:
+    """Button into the Marine console (same URL path as the page in app.py)."""
+    try:
+        page = st.Page(lambda: None, title="Marine console", url_path="marine_console")
+        st.page_link(page, label="Open the marine console", icon=":material/arrow_forward:")
+    except Exception:   # outside st.navigation (tests) a plain link does the job
+        st.markdown('<a href="marine_console" target="_self">Open the marine console</a>',
+                    unsafe_allow_html=True)
+
+
 def show() -> None:
     C.page_header(
         "Uncertainty-aware decision agent",
         "An operator assistant that puts a calibrated interval around every "
-        "prediction, escalates only when the interval leaves no doubt, and "
-        "cites the procedure behind each action it recommends.")
+        "prediction, confirms an alert only when the whole interval is past the "
+        "limit, and cites the procedure behind each action it recommends.")
+    st.caption(_NOT_AFFILIATED)
 
     st.markdown('<p class="ua-kicker">Compressor health on the replay voyage, '
-                'hours 300 to 470</p>', unsafe_allow_html=True)
+                f'hours {_HERO[0]} to {_HERO[1]}</p>', unsafe_allow_html=True)
     st.plotly_chart(_hero_fig(), width="stretch", key="o_hero",
                     config=C.CHART_CONFIG)
+    st.caption(
+        "The data come from a public gas-turbine simulator. Its compressor "
+        "fouling stands in for turbocharger-compressor and charge-air-cooler "
+        "fouling on a 4-stroke engine, and its turbine decay for "
+        "turbocharger-turbine or nozzle wear. The "
+        f"{len(C.load_marine_voyage())}-hour voyage is built by stepping "
+        "through the simulator's steady-state operating points.")
 
     mm = C.load_marine_metrics()
     em = C.load_energy_metrics()
-    kb = C.load_kb()
-    t = mm["targets"]["kMc"]["test"]
-    months = len(em["by_month"])
-    C.stats([
-        (C.pct(t["ua_false_alarm_rate"]),
-         "of healthy test points raise a confirmed alert, against "
-         f"{C.pct(t['naive_false_alarm_rate'])} for a conventional threshold alarm"),
-        (C.pct(t["coverage_adaptive"]),
-         "of true values fall inside the stated 90% interval, on held-out "
-         "test points the model was not trained on"),
-        (C.pct(em["coverage"]["cqr_aci"]),
-         f"coverage of the energy band through {months} months of drift; an "
-         f"uncalibrated model band delivered {C.pct(em['coverage']['raw_quantile_regression'], 0)}"),
-        (f"{kb.n_docs}",
-         f"knowledge-base documents ({kb.n_chunks} passages); every recommended "
-         "action cites its source"),
-    ])
+    h = S.marine_headline(mm)
+    lo, hi = h["ratio_ci"]
+    cov_lo, cov_hi = h["cov_ci"]
+    items = [
+        (f"~{h['ratio']:.0f}×",
+         "fewer false confirmations than a conventional alarm on healthy test "
+         f"points: {C.pct(h['ua_rate'])} ({h['ua_k']} of {h['n_healthy']:,}) "
+         f"against {C.pct(h['naive_rate'])}. With so few events, the 95% range "
+         f"is about {lo:.0f}× to {hi:.0f}×."),
+        (C.pct(h["coverage"]),
+         f"of true values fall inside the stated {h['target_coverage']:.0%} band "
+         f"on held-out test points (95% CI {C.pct(cov_lo)}–{C.pct(cov_hi)}), "
+         "in line with the target."),
+    ]
+    e = S.energy_coverage_steps(em)
+    if e["adaptive"] is not None:
+        months = len(em.get("by_month", []))
+        span = f" over {months} months" if months else ""
+        steps = "; ".join(x for x in (
+            f"calibrated once {C.pct(e['static'])}" if e["static"] is not None else "",
+            f"uncalibrated {C.pct(e['raw'], 0)}" if e["raw"] is not None else "") if x)
+        items.append((
+            C.pct(e["adaptive"]),
+            f"coverage of the energy band{span} of drift. It re-tunes itself to "
+            "hold 90% on average" + (f" ({steps})." if steps else ".")))
+    ep = mm["targets"]["kMc"]["voyage"]["episodes"]
+    w, c, n = ep["ua_watch"], ep["ua_confirmed"], ep["naive"]
+    if w["detection_delay_steps"] is not None:
+        conf = (f"Confirmed followed after {c['detection_delay_steps']} h, "
+                if c["detection_delay_steps"] is not None else "")
+        items.append((
+            f"{w['detection_delay_steps']} h",
+            "from the moment compressor health crossed its limit on the replay "
+            f"voyage to the first Watch. {conf}with {c['n_false_raises']} confirmed alerts while "
+            f"healthy against {n['n_false_raises']} conventional alarms."))
+    C.stats(items)
+    _marine_link()
 
     st.subheader("How it works", anchor=False)
     steps = [
@@ -133,11 +178,12 @@ def show() -> None:
             for i, (t_, b, p) in enumerate(steps, 1)) + "</div>",
         unsafe_allow_html=True)
 
+    nm = C.load_noise_metrics()
     C.note(
         "Field data is messier than these public datasets. The Noise stress test "
-        "page pushes sensor noise to eight times normal, lets single transmitters "
-        "drift and freezes the grid feeds for six weeks, and measures what still "
-        "holds.")
+        f"page pushes sensor noise to {max(nm['marine']['levels']):g} times normal, "
+        "lets single transmitters drift and freezes the grid feeds for "
+        f"{nm['energy']['fault']['weeks']} weeks, and measures what still holds.")
     with st.expander("What is real in this demo"):
         n = mm["n"]
         noise = ", ".join(f"{k} {v:.1%}" for k, v in list(mm["noise_rel"].items())[:5])
@@ -155,7 +201,7 @@ def show() -> None:
             "- **Advisories:** a deterministic extractive composer by default; an "
             "optional LLM endpoint is used only when configured and always falls "
             "back offline.\n"
-            "- **Every number in the app is read from the pipeline artifacts at "
-            "runtime;** nothing is hardcoded."
+            "- **Numbers:** the headline figures on these pages are read from "
+            "the pipeline artifacts when the page loads, not typed in."
         )
     C.footer()

@@ -83,10 +83,29 @@ def test_energy_alert_schema(energy):
         assert REQUIRED_KEYS <= set(a), a["id"]
         assert a["domain"] == "energy" and a["unit"] == "MW"
         ctx = a["context"]
-        for k in ("forecast_mw", "upper_mw", "upper85_mw", "committed_mw",
+        for k in ("forecast_mw", "upper_mw", "committed_mw",
                   "standing_reserve_mw", "recommended_reserve_mw",
-                  "margin_mw", "extra_units", "unit_mw"):
+                  "margin_mw", "extra_units", "unit_mw",
+                  "shortfall_chance", "usual_shortfall_chance"):
             assert k in ctx, f"{a['id']} missing context.{k}"
+        # committed capacity = median forecast + the fixed reserve
+        assert ctx["standing_reserve_mw"] == pytest.approx(
+            metrics["reserve"]["static_reserve_mw"])
+        # the confirmed tier is no longer an 85% bound: no stale field
+        assert "upper85_mw" not in ctx
+
+
+def test_energy_alert_counts_match_flags(energy):
+    """Every debounced shortfall-risk raise becomes one alert, tiered by the
+    confirmed flag at the raise."""
+    from uaagent.marine import count_raises, episodes
+    df, metrics = energy
+    alerts = energy_alerts(df, metrics)
+    raises = count_raises(episodes(df["risk_watch"].to_numpy(dtype=bool), persist=2))
+    risk = [a for a in alerts if a["kind"] == "reserve_shortfall_risk"]
+    assert [a["step"] for a in risk] == raises
+    for a in risk:
+        assert (a["state"] == "confirmed") == bool(df.iloc[a["step"]]["risk_confirmed"])
 
 
 def test_interval_stats_matches_metrics(marine):

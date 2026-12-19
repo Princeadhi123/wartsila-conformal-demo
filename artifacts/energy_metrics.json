@@ -4,7 +4,8 @@
   "unit_mw": 20.0,
   "aci_gamma": 0.005,
   "aci_window_h": 1440,
-  "confirm_level_one_sided": 0.85,
+  "feedback_delay_h": 5,
+  "adaptive_method": "two one-sided adaptive conformal processes (lower and upper, 5% miss target each); an outcome updates them only 5 h after the forecast is made",
   "n": {
     "train": 26006,
     "calibration": 8760,
@@ -19,30 +20,92 @@
     "mae_model": 192.62376733641145,
     "mae_persistence": 481.7198834822302,
     "rmse_model": 261.4518520680467,
-    "mean_residual_load_mw": 8469.994090642322
+    "mean_residual_load_mw": 8469.994090642322,
+    "mean_bias_mw": -78.35729836545505
   },
   "coverage": {
     "raw_quantile_regression": 0.7670687968699055,
     "split_constant_width": 0.8428431692207369,
     "cqr_static": 0.8648190414085426,
-    "cqr_aci": 0.9001630257580697,
-    "upper95_one_sided": 0.9562438865340723
+    "cqr_aci": 0.9004238669709814,
+    "aci_previous_symmetric": 0.9001630257580697,
+    "upper95_one_sided": 0.9502445386371047,
+    "upper95_one_sided_static": 0.9562438865340723
   },
+  "coverage_steps": [
+    {
+      "step": "raw",
+      "label": "Quantile model, uncalibrated",
+      "coverage": 0.7670687968699055
+    },
+    {
+      "step": "static",
+      "label": "Static conformal (calibrated on 2018)",
+      "coverage": 0.8648190414085426
+    },
+    {
+      "step": "adaptive",
+      "label": "Drift-adaptive conformal",
+      "coverage": 0.9004238669709814
+    }
+  ],
+  "misses": {
+    "raw": {
+      "below": 0.17502445386371046,
+      "above": 0.05790674926638409
+    },
+    "static": {
+      "below": 0.11222693185523312,
+      "above": 0.022954026736224323
+    },
+    "adaptive": {
+      "below": 0.04982067166612325,
+      "above": 0.04975546136289534
+    },
+    "adaptive_previous_symmetric": {
+      "below": 0.08086077600260841,
+      "above": 0.018976198239321812
+    }
+  },
+  "weekly_coverage": {
+    "raw": {
+      "min": 0.5238095238095238,
+      "weeks_below_85pct": 67,
+      "weeks": 90
+    },
+    "static": {
+      "min": 0.6369047619047619,
+      "weeks_below_85pct": 33,
+      "weeks": 90
+    },
+    "adaptive": {
+      "min": 0.7559523809523809,
+      "weeks_below_85pct": 9,
+      "weeks": 90
+    },
+    "adaptive_previous_symmetric": {
+      "min": 0.7083333333333334,
+      "weeks_below_85pct": 16,
+      "weeks": 90
+    }
+  },
+  "aci_long_run_bound_pp": 1.2455167916530812,
   "mean_width_mw": {
     "raw_quantile_regression": 682.4204906153174,
     "split_constant_width": 698.8766535903123,
-    "cqr_static": 859.7321174798528,
-    "cqr_aci": 950.2114421821366
+    "cqr_static": 859.732117479853,
+    "cqr_aci": 928.8058882639014,
+    "aci_previous_symmetric": 950.2114421821366
   },
   "worst_month_coverage": {
     "coverage_raw": 0.6209677419354839,
     "coverage_static": 0.728494623655914,
-    "coverage_aci": 0.8708333333333333
+    "coverage_aci": 0.8736111111111111
   },
   "rolling30d_coverage_min": {
     "raw": 0.5986111111111111,
     "static": 0.6888888888888889,
-    "aci": 0.8430555555555556
+    "aci": 0.8513888888888889
   },
   "calibration_curve": [
     {
@@ -77,68 +140,205 @@
   "reserve": {
     "static_reserve_mw": 278.6817164837325,
     "fixed_rule": {
-      "mean_reserve_mw": 278.68171648373254,
+      "mean_reserve_mw": 278.6817164837325,
       "shortfall_frequency": 0.05255950440169547,
       "mean_shortfall_mw_when_short": 122.98349810854553,
       "p99_shortfall_mw": 208.9732190611148,
       "max_shortfall_mw": 857.8528820307129
     },
     "conformal_dynamic": {
-      "mean_reserve_mw": 396.10477812587715,
-      "shortfall_frequency": 0.043756113465927615,
-      "mean_shortfall_mw_when_short": 104.90220200939333,
-      "p99_shortfall_mw": 141.35676079627248,
-      "max_shortfall_mw": 898.3745060810816
+      "mean_reserve_mw": 388.98273244920205,
+      "shortfall_frequency": 0.049429409846755784,
+      "mean_shortfall_mw_when_short": 98.69065837699473,
+      "p99_shortfall_mw": 142.65084796796967,
+      "max_shortfall_mw": 956.8695691836247
     },
     "fixed_rule_matched_to_dynamic_shortfall": {
-      "reserve_mw": 299.1839091587896,
-      "mean_reserve_mw": 299.18390915878956,
-      "shortfall_frequency": 0.043756113465927615,
-      "mean_shortfall_mw_when_short": 125.11700156442967,
-      "p99_shortfall_mw": 188.471026386057,
-      "max_shortfall_mw": 837.350689355655
+      "reserve_mw": 286.27737854290876,
+      "mean_reserve_mw": 286.27737854290893,
+      "shortfall_frequency": 0.049429409846755784,
+      "mean_shortfall_mw_when_short": 122.92719569735391,
+      "p99_shortfall_mw": 201.3775570019379,
+      "max_shortfall_mw": 850.257219971536
     },
     "dynamic_reserve_p05_p50_p95_mw": [
-      133.64115863859044,
-      332.9405612643732,
-      870.2810562235107
+      94.37529364030479,
+      334.06142188944614,
+      876.292183525176
     ]
   },
   "alerts": {
-    "reserve_ref_mw": 665.7512028573248,
+    "reserve_ref_mw": 278.6817164837325,
     "width_ref_mw": 1338.1422919608528,
     "base_rate_fixed_rule_shortfall": 0.05255950440169547,
-    "mean_underforecast_mw_all_hours": 57.13323448547819,
+    "mean_underforecast_mw_all_hours": 57.1332344854782,
     "risk_watch": {
-      "hours": 1975,
-      "share_of_hours": 0.12879034887512228,
-      "fixed_rule_shortfall_rate_when_flagged": 0.062278481012658225,
-      "fixed_rule_shortfall_rate_when_not_flagged": 0.05112275449101796,
-      "share_of_fixed_rule_shortfalls_flagged": 0.15260545905707196,
-      "share_of_fixed_rule_shortfall_mwh_flagged": 0.16059746554154566,
-      "mean_abs_error_mw_when_flagged": 289.6669593260629,
-      "mean_abs_error_mw_when_not_flagged": 178.27793618524666
+      "hours": 925,
+      "share_of_hours": 0.06031953048581676,
+      "fixed_rule_shortfall_rate_when_flagged": 0.1372972972972973,
+      "fixed_rule_shortfall_rate_when_not_flagged": 0.04712005551700208,
+      "share_of_fixed_rule_shortfalls_flagged": 0.1575682382133995,
+      "share_of_fixed_rule_shortfall_mwh_flagged": 0.21446934314697455,
+      "mean_abs_error_mw_when_flagged": 232.77710125476716,
+      "mean_abs_error_mw_when_not_flagged": 190.0462632507432,
+      "alert_state": {
+        "hours": 865,
+        "share_of_hours": 0.05640691229214216,
+        "precision": 0.13179190751445086,
+        "shortfall_rate_when_not_flagged": 0.04782308223911541,
+        "recall": 0.141439205955335,
+        "lift": 2.5074800269653896
+      },
+      "raises_per_week": 2.2239321812846433
     },
     "risk_confirmed": {
-      "hours": 1215,
-      "share_of_hours": 0.07923051842191066,
-      "fixed_rule_shortfall_rate_when_flagged": 0.06419753086419754,
-      "fixed_rule_shortfall_rate_when_not_flagged": 0.05155807365439093,
-      "share_of_fixed_rule_shortfalls_flagged": 0.0967741935483871,
-      "share_of_fixed_rule_shortfall_mwh_flagged": 0.10884955033959426,
-      "mean_abs_error_mw_when_flagged": 317.67847965534935,
-      "mean_abs_error_mw_when_not_flagged": 181.86303961208358
+      "hours": 251,
+      "share_of_hours": 0.016367786110205413,
+      "fixed_rule_shortfall_rate_when_flagged": 0.13147410358565736,
+      "fixed_rule_shortfall_rate_when_not_flagged": 0.05124635375232034,
+      "share_of_fixed_rule_shortfalls_flagged": 0.04094292803970223,
+      "share_of_fixed_rule_shortfall_mwh_flagged": 0.063462072570382,
+      "mean_abs_error_mw_when_flagged": 255.36964160680438,
+      "mean_abs_error_mw_when_not_flagged": 191.57966667068163,
+      "alert_state": {
+        "hours": 231,
+        "share_of_hours": 0.015063580045647212,
+        "precision": 0.15584415584415584,
+        "shortfall_rate_when_not_flagged": 0.050979872881355935,
+        "recall": 0.04466501240694789,
+        "lift": 2.9650994167123197
+      },
+      "raises_per_week": 0.7120965112487774
     },
     "uncertainty_high": {
-      "hours": 2547,
-      "share_of_hours": 0.1660906423214868,
-      "fixed_rule_shortfall_rate_when_flagged": 0.06281900274833137,
-      "fixed_rule_shortfall_rate_when_not_flagged": 0.0505161088520488,
-      "share_of_fixed_rule_shortfalls_flagged": 0.19851116625310175,
-      "share_of_fixed_rule_shortfall_mwh_flagged": 0.23386347484419104,
-      "mean_abs_error_mw_when_flagged": 305.4897143595695,
-      "mean_abs_error_mw_when_not_flagged": 170.14413275180215
+      "hours": 2208,
+      "share_of_hours": 0.1439843495272253,
+      "fixed_rule_shortfall_rate_when_flagged": 0.06929347826086957,
+      "fixed_rule_shortfall_rate_when_not_flagged": 0.04974480079226023,
+      "share_of_fixed_rule_shortfalls_flagged": 0.18982630272952852,
+      "share_of_fixed_rule_shortfall_mwh_flagged": 0.21814631802104614,
+      "mean_abs_error_mw_when_flagged": 294.1760468168595,
+      "mean_abs_error_mw_when_not_flagged": 175.54237531288518,
+      "alert_state": {
+        "hours": 2169,
+        "share_of_hours": 0.1414411477013368,
+        "precision": 0.07791609036422315,
+        "shortfall_rate_when_not_flagged": 0.04838219656691478,
+        "recall": 0.20967741935483872,
+        "lift": 1.4824357887535509
+      },
+      "raises_per_week": 2.3444408216498207
     }
+  },
+  "reserve_alert": {
+    "event": "load exceeds committed capacity (median forecast + fixed reserve)",
+    "inputs": [
+      "spread",
+      "hour_s1",
+      "hour_c1",
+      "hour_s2",
+      "hour_c2",
+      "short_same_hour_d1",
+      "err_same_hour_d1",
+      "short_rate_24h",
+      "wind_std6"
+    ],
+    "fitted_on": "2018",
+    "base_rate_calibration_2018": 0.05,
+    "base_rate_test": 0.05255950440169547,
+    "threshold_watch": 0.1,
+    "threshold_confirmed": 0.15000000000000002,
+    "calibration_2018": {
+      "watch": {
+        "hours": 366,
+        "share_of_hours": 0.04178082191780822,
+        "precision": 0.12021857923497267,
+        "shortfall_rate_when_not_flagged": 0.04693828925422921,
+        "recall": 0.1004566210045662,
+        "lift": 2.404371584699453
+      },
+      "confirmed": {
+        "hours": 51,
+        "share_of_hours": 0.0058219178082191785,
+        "precision": 0.17647058823529413,
+        "shortfall_rate_when_not_flagged": 0.04925938684119876,
+        "recall": 0.02054794520547945,
+        "lift": 3.5294117647058822
+      }
+    },
+    "test": {
+      "watch": {
+        "hours": 925,
+        "share_of_hours": 0.06031953048581676,
+        "precision": 0.1372972972972973,
+        "shortfall_rate_when_not_flagged": 0.04712005551700208,
+        "recall": 0.1575682382133995,
+        "lift": 2.6122258735161963
+      },
+      "confirmed": {
+        "hours": 251,
+        "share_of_hours": 0.016367786110205413,
+        "precision": 0.13147410358565736,
+        "shortfall_rate_when_not_flagged": 0.05124635375232034,
+        "recall": 0.04094292803970223,
+        "lift": 2.501433472067067
+      }
+    },
+    "test_without_frozen_hours": {
+      "watch": {
+        "hours": 925,
+        "share_of_hours": 0.060410135841170325,
+        "precision": 0.1372972972972973,
+        "shortfall_rate_when_not_flagged": 0.046500312782372974,
+        "recall": 0.15954773869346733,
+        "lift": 2.641075648512835
+      },
+      "confirmed": {
+        "hours": 251,
+        "share_of_hours": 0.016392371995820273,
+        "precision": 0.13147410358565736,
+        "shortfall_rate_when_not_flagged": 0.05066064670340615,
+        "recall": 0.0414572864321608,
+        "lift": 2.5290596408336503
+      }
+    },
+    "previous_definition": {
+      "reference_mw": 665.7512028573248,
+      "own_event_test": {
+        "hours": 1975,
+        "share_of_hours": 0.12879034887512228,
+        "precision": 0.0020253164556962027,
+        "shortfall_rate_when_not_flagged": 0.002320359281437126,
+        "recall": 0.11428571428571428,
+        "lift": 0.887377938517179
+      },
+      "this_event_test": {
+        "hours": 1975,
+        "share_of_hours": 0.12879034887512228,
+        "precision": 0.062278481012658225,
+        "shortfall_rate_when_not_flagged": 0.05112275449101796,
+        "recall": 0.15260545905707196,
+        "lift": 1.1849137795646574
+      }
+    }
+  },
+  "data_quality": {
+    "flat_run_min_h": 4,
+    "flat_hours": 23,
+    "flat_runs": [
+      {
+        "start": "2019-09-17 15:00:00+00:00",
+        "end": "2019-09-18 08:00:00+00:00",
+        "hours": 18,
+        "value_mw": 8671.4
+      },
+      {
+        "start": "2019-09-18 10:00:00+00:00",
+        "end": "2019-09-18 14:00:00+00:00",
+        "hours": 5,
+        "value_mw": 8951.3
+      }
+    ]
   },
   "by_month": [
     {
@@ -146,172 +346,177 @@
       "coverage_raw": 0.8346774193548387,
       "coverage_static": 0.9045698924731183,
       "coverage_aci": 0.9112903225806451,
-      "width_aci": 971.9739017608067,
-      "mean_reserve_dynamic": 418.9147537087454
+      "width_aci": 972.7359078328319,
+      "mean_reserve_dynamic": 487.1163390080256
     },
     {
       "month": "2019-02",
       "coverage_raw": 0.7470238095238095,
       "coverage_static": 0.8601190476190477,
-      "coverage_aci": 0.875,
-      "width_aci": 894.8260023907357,
-      "mean_reserve_dynamic": 353.2242742314155
+      "coverage_aci": 0.8794642857142857,
+      "width_aci": 896.7539713043066,
+      "mean_reserve_dynamic": 377.0702600152131
     },
     {
       "month": "2019-03",
       "coverage_raw": 0.6814516129032258,
       "coverage_static": 0.8266129032258065,
-      "coverage_aci": 0.9045698924731183,
-      "width_aci": 911.4484222459901,
-      "mean_reserve_dynamic": 325.4958307952092
+      "coverage_aci": 0.9005376344086021,
+      "width_aci": 899.2195382084236,
+      "mean_reserve_dynamic": 403.3950379535236
     },
     {
       "month": "2019-04",
       "coverage_raw": 0.7694444444444445,
       "coverage_static": 0.8791666666666667,
-      "coverage_aci": 0.9277777777777778,
-      "width_aci": 936.0446391491394,
-      "mean_reserve_dynamic": 367.75111732444753
+      "coverage_aci": 0.9291666666666667,
+      "width_aci": 913.5262654882068,
+      "mean_reserve_dynamic": 406.30435810712356
     },
     {
       "month": "2019-05",
       "coverage_raw": 0.7459677419354839,
       "coverage_static": 0.8736559139784946,
-      "coverage_aci": 0.8709677419354839,
-      "width_aci": 854.9868844678172,
-      "mean_reserve_dynamic": 390.4363913095199
+      "coverage_aci": 0.8736559139784946,
+      "width_aci": 856.1015151410589,
+      "mean_reserve_dynamic": 380.8629129251308
     },
     {
       "month": "2019-06",
       "coverage_raw": 0.7541666666666667,
       "coverage_static": 0.8361111111111111,
-      "coverage_aci": 0.9013888888888889,
-      "width_aci": 1201.6440395564407,
-      "mean_reserve_dynamic": 466.36980639811634
+      "coverage_aci": 0.8902777777777777,
+      "width_aci": 1303.6903354887904,
+      "mean_reserve_dynamic": 509.8360080758554
     },
     {
       "month": "2019-07",
       "coverage_raw": 0.896505376344086,
       "coverage_static": 0.9583333333333334,
-      "coverage_aci": 0.9206989247311828,
-      "width_aci": 621.8858854717244,
-      "mean_reserve_dynamic": 313.89662997923415
+      "coverage_aci": 0.9368279569892473,
+      "width_aci": 662.4934130348353,
+      "mean_reserve_dynamic": 270.270925009745
     },
     {
       "month": "2019-08",
       "coverage_raw": 0.8548387096774194,
       "coverage_static": 0.928763440860215,
       "coverage_aci": 0.8736559139784946,
-      "width_aci": 680.507552250593,
-      "mean_reserve_dynamic": 391.19017748921493
+      "width_aci": 675.2964085142443,
+      "mean_reserve_dynamic": 293.0976862051774
     },
     {
       "month": "2019-09",
       "coverage_raw": 0.7944444444444444,
       "coverage_static": 0.8916666666666667,
-      "coverage_aci": 0.9152777777777777,
-      "width_aci": 870.8355230163802,
-      "mean_reserve_dynamic": 364.2143043897252
+      "coverage_aci": 0.9055555555555556,
+      "width_aci": 881.5164715008528,
+      "mean_reserve_dynamic": 406.9589784961223
     },
     {
       "month": "2019-10",
       "coverage_raw": 0.8145161290322581,
       "coverage_static": 0.9166666666666666,
       "coverage_aci": 0.896505376344086,
-      "width_aci": 679.5635779196235,
-      "mean_reserve_dynamic": 306.6823587432896
+      "width_aci": 703.9745741329333,
+      "mean_reserve_dynamic": 302.09646856327197
     },
     {
       "month": "2019-11",
       "coverage_raw": 0.8486111111111111,
       "coverage_static": 0.9611111111111111,
       "coverage_aci": 0.9069444444444444,
-      "width_aci": 593.3184409323475,
-      "mean_reserve_dynamic": 277.86334077032683
+      "width_aci": 600.3735123028168,
+      "mean_reserve_dynamic": 261.2102464483394
     },
     {
       "month": "2019-12",
       "coverage_raw": 0.7325268817204301,
       "coverage_static": 0.8279569892473119,
-      "coverage_aci": 0.8763440860215054,
-      "width_aci": 896.1064283766372,
-      "mean_reserve_dynamic": 389.03099126231024
+      "coverage_aci": 0.8924731182795699,
+      "width_aci": 809.4425532023604,
+      "mean_reserve_dynamic": 312.9892775619879
     },
     {
       "month": "2020-01",
       "coverage_raw": 0.6384408602150538,
       "coverage_static": 0.7540322580645161,
-      "coverage_aci": 0.9045698924731183,
-      "width_aci": 1134.076962167521,
-      "mean_reserve_dynamic": 441.82818927567513
+      "coverage_aci": 0.8911290322580645,
+      "width_aci": 967.4694513469532,
+      "mean_reserve_dynamic": 353.4629658747471
     },
     {
       "month": "2020-02",
       "coverage_raw": 0.6537356321839081,
       "coverage_static": 0.742816091954023,
-      "coverage_aci": 0.9152298850574713,
-      "width_aci": 1431.4558226369436,
-      "mean_reserve_dynamic": 445.60038827193586
+      "coverage_aci": 0.9094827586206896,
+      "width_aci": 1286.4267568287826,
+      "mean_reserve_dynamic": 509.44223951323386
     },
     {
       "month": "2020-03",
       "coverage_raw": 0.6209677419354839,
       "coverage_static": 0.728494623655914,
       "coverage_aci": 0.9112903225806451,
-      "width_aci": 1190.3454329790409,
-      "mean_reserve_dynamic": 396.58792718895006
+      "width_aci": 1020.6981353031013,
+      "mean_reserve_dynamic": 349.76955143774825
     },
     {
       "month": "2020-04",
       "coverage_raw": 0.7402777777777778,
       "coverage_static": 0.8388888888888889,
-      "coverage_aci": 0.9194444444444444,
-      "width_aci": 1102.0470916338172,
-      "mean_reserve_dynamic": 401.6187646097153
+      "coverage_aci": 0.9083333333333333,
+      "width_aci": 965.7763156749025,
+      "mean_reserve_dynamic": 345.75584552373016
     },
     {
       "month": "2020-05",
       "coverage_raw": 0.8467741935483871,
       "coverage_static": 0.918010752688172,
-      "coverage_aci": 0.8938172043010753,
-      "width_aci": 848.6078931163963,
-      "mean_reserve_dynamic": 415.2414413401392
+      "coverage_aci": 0.9018817204301075,
+      "width_aci": 898.9067637316374,
+      "mean_reserve_dynamic": 438.30781384556764
     },
     {
       "month": "2020-06",
       "coverage_raw": 0.7375,
       "coverage_static": 0.8291666666666667,
-      "coverage_aci": 0.8708333333333333,
-      "width_aci": 1164.8358953526176,
-      "mean_reserve_dynamic": 467.2277166766151
+      "coverage_aci": 0.8736111111111111,
+      "width_aci": 1226.0129245153012,
+      "mean_reserve_dynamic": 513.6775304491842
     },
     {
       "month": "2020-07",
       "coverage_raw": 0.8387096774193549,
       "coverage_static": 0.9220430107526881,
-      "coverage_aci": 0.918010752688172,
-      "width_aci": 915.6812995636799,
-      "mean_reserve_dynamic": 449.1216289361151
+      "coverage_aci": 0.9206989247311828,
+      "width_aci": 999.1722021774091,
+      "mean_reserve_dynamic": 436.08774860609265
     },
     {
       "month": "2020-08",
       "coverage_raw": 0.8118279569892473,
       "coverage_static": 0.9166666666666666,
-      "coverage_aci": 0.885752688172043,
-      "width_aci": 782.8679301796016,
-      "mean_reserve_dynamic": 384.0285223391528
+      "coverage_aci": 0.8844086021505376,
+      "width_aci": 799.3703329180571,
+      "mean_reserve_dynamic": 345.78578602584867
     },
     {
       "month": "2020-09",
       "coverage_raw": 0.7371349095966621,
       "coverage_static": 0.8386648122392212,
-      "coverage_aci": 0.9040333796940194,
-      "width_aci": 1314.7188755330512,
-      "mean_reserve_dynamic": 555.2480545152227
+      "coverage_aci": 0.9109874826147427,
+      "width_aci": 1205.4941574324785,
+      "mean_reserve_dynamic": 478.30295226742084
     }
   ],
   "demo_window": {
-    "start": "2019-09-08 23:00:00+00:00",
-    "end": "2019-09-22 23:00:00+00:00"
+    "start": "2019-05-05 00:00:00+00:00",
+    "end": "2019-05-18 00:00:00+00:00",
+    "default_time": "2019-05-09 14:00:00+00:00",
+    "alert_time": "2019-05-09 22:00:00+00:00",
+    "alert_state": "confirmed",
+    "shortfall_time": "2019-05-10 05:00:00+00:00",
+    "shortfall_mw": 781.4647540234519
   }
 }

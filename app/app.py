@@ -49,15 +49,22 @@ def pilot_proposal():
 
 
 C.inject_global_css()
+# Explicit URL paths: deep links (?hour=...) in the demo script and the video
+# capture must not depend on function names. The paths keep the ones
+# already shared, so old links still work.
 nav = st.navigation(
     [
-        st.Page(overview, title="Overview", default=True),
-        st.Page(marine_console, title="Marine console"),
-        st.Page(energy_console, title="Energy console"),
-        st.Page(trust_validation, title="Validation"),
-        st.Page(stress_test, title="Noise stress test"),
-        st.Page(pilot_proposal, title="Pilot"),
+        st.Page(overview, title="Overview", url_path="overview", default=True),
+        st.Page(marine_console, title="Marine console",
+                url_path="marine_console"),
+        st.Page(energy_console, title="Energy console",
+                url_path="energy_console"),
+        st.Page(trust_validation, title="Validation",
+                url_path="trust_validation"),
+        st.Page(stress_test, title="Noise stress test", url_path="stress_test"),
+        st.Page(pilot_proposal, title="Pilot", url_path="pilot_proposal"),
     ],
     position="top",
 )
+C.glossary()
 nav.run()

@@ -232,7 +232,14 @@ def energy_study() -> tuple[dict, pd.DataFrame]:
         scores = cp.cqr_scores(cal["y"].to_numpy(), qlo_c, qhi_c)
         q_static = cp.conformal_quantile(scores, en.ALPHA)
         lo_s, hi_s = cp.interval_cqr(qlo, qhi, q_static)
-        lo_a, hi_a, _ = cp.aci_cqr(y, qlo, qhi, scores, en.ALPHA, gamma=en.ACI_GAMMA, window=en.ACI_WINDOW)
+        # the same drift-adaptive band as energy.run(): two one-sided processes whose
+        # outcomes enter only once they would have been published
+        lag = en.FEEDBACK_DELAY_H - en.HORIZON
+        r = cp.aci_cqr_delayed(y, qlo, qhi, cal["y"].to_numpy(), qlo_c, qhi_c, en.ALPHA,
+                               gamma=en.ACI_GAMMA, window=en.ACI_WINDOW,
+                               available_at=en.availability_steps(test.index, test["target_time"], lag),
+                               init_available_at=en.availability_steps(test.index, cal["target_time"], lag))
+        lo_a, hi_a = r["lo"], r["hi"]
         # the energy console's "forecast uncertainty high" reference, as in energy.run()
         width_ref = float(np.quantile((qhi_c - qlo_c) + 2 * q_static, 0.95))
         return {"y": y, "mid": mid, "qlo": qlo, "qhi": qhi, "lo_s": lo_s, "hi_s": hi_s, "lo_a": lo_a, "hi_a": hi_a,

@@ -85,22 +85,26 @@ def marine_naive_alerts(voy: pd.DataFrame, metrics: dict) -> list[dict]:
 
 
 def energy_alerts(df: pd.DataFrame, metrics: dict) -> list[dict]:
-    """UA alerts from debounced reserve-risk and high-uncertainty flags."""
+    """UA alerts from debounced shortfall-risk and uncertain-forecast flags.
+
+    Committed capacity = median forecast + the fixed reserve (`reserve_ref`);
+    the shortfall-risk flag is the estimated chance that load exceeds it.
+    """
     out: list[dict] = []
     unit_mw = float(metrics["unit_mw"])
     horizon = metrics["horizon_h"]
     typical_width = float(df["width"].median())
+    usual = (metrics.get("reserve_alert") or {}).get("base_rate_calibration_2018")
 
     def ctx(row) -> dict:
         committed = float(row["mid"] + row["reserve_ref"])
         margin = committed - float(row["upper95"])
         extra = math.ceil(max(float(row["upper95"]) - committed, 0.0) / unit_mw)
-        return {
+        c = {
             "forecast_mw": float(row["mid"]),
             "lo_mw": float(row["lo"]),
             "hi_mw": float(row["hi"]),
             "upper_mw": float(row["upper95"]),
-            "upper85_mw": float(row["upper85"]),
             "committed_mw": committed,
             "standing_reserve_mw": float(row["reserve_ref"]),
             "recommended_reserve_mw": float(row["reserve_dynamic"]),
@@ -112,6 +116,13 @@ def energy_alerts(df: pd.DataFrame, metrics: dict) -> list[dict]:
             "interval_width": float(row["width"]),
             "typical_width": typical_width,
         }
+        if "shortfall_prob" in row.index:
+            c["shortfall_chance"] = float(row["shortfall_prob"])
+            if usual is not None:
+                c["usual_shortfall_chance"] = float(usual)
+        if "flat" in row.index:
+            c["actual_frozen"] = bool(row["flat"])
+        return c
 
     def mk(step: int, kind: str, state: str) -> dict:
         row = df.iloc[step]

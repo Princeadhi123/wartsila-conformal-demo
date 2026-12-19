@@ -7,10 +7,12 @@ import streamlit as st
 from plotly.subplots import make_subplots
 
 import common as C
+import stats as S
 from uaagent.alerts import interval_stats_at_level
 
 _TARGETS = {"kMc": "Compressor kMc", "kMt": "HP turbine kMt"}
 _LEVELS = list(range(50, 100))
+_SPEED = "Speed-adaptive"   # the marine interval: wider where health is harder to see
 
 
 def _f4(x) -> str:
@@ -56,7 +58,7 @@ def _speed_fig(mm: dict) -> go.Figure:
         bs = pd.DataFrame(mm["targets"][t]["test"]["by_speed"])
         for key_cov, key_w, name, color, width in (
             ("coverage_split", "width_split", "Constant width", C.INK2, 1.3),
-            ("coverage_adaptive", "width_adaptive", "Adaptive", C.BAND, 1.8),
+            ("coverage_adaptive", "width_adaptive", _SPEED, C.BAND, 1.8),
         ):
             show = c == 1
             fig.add_trace(go.Scatter(
@@ -97,7 +99,7 @@ def _calib_fig(mm: dict) -> go.Figure:
             legendgroup="diag", showlegend=c == 1, hoverinfo="skip",
             line={"color": C.INK3, "width": 1.1, "dash": "dash"}), row=1, col=c)
         for key, name, color, width in (("split", "Constant width", C.INK2, 1.3),
-                                        ("adaptive", "Adaptive", C.BAND, 1.8)):
+                                        ("adaptive", _SPEED, C.BAND, 1.8)):
             fig.add_trace(go.Scatter(
                 x=cc["nominal"], y=cc[key], mode="lines+markers", name=name,
                 legendgroup=name, showlegend=c == 1,
@@ -113,8 +115,87 @@ def _calib_fig(mm: dict) -> go.Figure:
     return fig
 
 
+def _ci(lo: float, hi: float) -> str:
+    nd = 2 if hi < 0.01 else 1    # one precision for both ends: 0.09%–0.78%
+    return f"95% CI {C.pct(lo, nd)}–{C.pct(hi, nd)}"
+
+
+def _count_ci(k: int, n: int, ci: tuple[float, float]) -> str:
+    """'0.26% (3 of 1,133)' with its 95% interval underneath, for table cells."""
+    return (f"{C.pct(k / n)} <small>({k} of {n:,})</small><br>"
+            f'<small class="ua-dim">{_ci(*ci)}</small>')
+
+
+def _summary(mm: dict, em: dict) -> None:
+    """Three numbers above the tabs, each with its uncertainty."""
+    h = S.marine_headline(mm)
+    lo, hi = h["ratio_ci"]
+    e = S.energy_coverage_steps(em)
+    items = [
+        (f"~{h['ratio']:.0f}×",
+         "fewer false alarms on healthy test points than a conventional alarm: "
+         f"{C.pct(h['ua_rate'])} ({h['ua_k']} of {h['n_healthy']:,}) against "
+         f"{C.pct(h['naive_rate'])}. With so few events the 95% range is about "
+         f"{lo:.0f}× to {hi:.0f}×."),
+        (C.pct(h["coverage"]),
+         f"of true values inside the stated {h['target_coverage']:.0%} band on "
+         f"held-out test points ({_ci(*h['cov_ci'])}), in line with the target."),
+    ]
+    if e["adaptive"] is not None:
+        steps = [f"calibrated once {C.pct(e['static'])}" if e["static"] is not None else "",
+                 f"uncalibrated {C.pct(e['raw'], 0)}" if e["raw"] is not None else ""]
+        steps = "; ".join(x for x in steps if x)
+        items.append((C.pct(e["adaptive"]),
+                      "long-run coverage of the drift-adaptive energy band, which "
+                      "re-tunes itself to hold 90% on average"
+                      + (f" ({steps})." if steps else ".")))
+    C.stats(items)
+    st.caption(
+        "The 90% is an average over many cases, not a promise for each one, "
+        "and it assumes the test data behave like the calibration data.")
+
+
+def _matched(mm: dict) -> None:
+    """Confirmed vs a conventional alarm moved to the same false-alarm rate."""
+    test = C.load_marine_test()
+    res = {t: S.matched_comparison(test, t, mm["thresholds"][t]) for t in _TARGETS}
+    s = mm["targets"]["kMc"]["test"]
+    prev_grid = s["n_degraded"] / (s["n_degraded"] + s["n_healthy"])
+    cols = ("conventional", "moved", "confirmed")
+    rows = []
+    for t, name in _TARGETS.items():
+        r = res[t]
+        rows.append([f"{name}: false alarms while healthy",
+                     *(C.pct(r[k]["false_alarm"]) for k in cols)])
+        rows.append([f"{name}: degraded points detected",
+                     *(C.pct(r[k]["detection"]) for k in cols)])
+    kmc = res["kMc"]
+    for prev in (0.05, 0.01):
+        rows.append([f"Alerts that are real if {prev:.0%} of points were degraded "
+                     "(compressor)",
+                     *(C.pct(S.precision_at(prev, kmc[k]["detection"],
+                                            kmc[k]["false_alarm"]), 0) for k in cols)])
+    C.section(
+        "Isn't this just a lower threshold?",
+        "Partly, yes. Move the conventional alarm's threshold down until it makes "
+        "as few false alarms as Confirmed, and it catches about as many degraded "
+        "points. What the interval adds is a principled way to set that margin "
+        "from a stated confidence, a margin that adapts to the operating state "
+        "(wider at low speed, where health is harder to see), and the Watch tier "
+        "for early warning.")
+    C.table(["", "Conventional alarm", "Conventional, threshold moved to match",
+             "Confirmed"], rows, emphasis_cols=(3,))
+    st.caption(
+        f"The moved threshold ({kmc['shift']:.4f} lower for the compressor) was "
+        "picked in hindsight on the test data, so it is a best case for the "
+        f"conventional alarm. The test grid is {prev_grid:.0%} degraded; in "
+        "service far fewer points are, so the last two rows are closer to what "
+        "an operator would see.")
+
+
 def _marine(mm: dict) -> None:
     n = mm["n"]
+    h = S.marine_headline(mm)
     C.section(
         "Alert quality on held-out data",
         f"{n['test']:,} test rows: a random fifth of the simulator grid, kept "
@@ -123,15 +204,17 @@ def _marine(mm: dict) -> None:
         "states appear in training at other speeds. The replay voyage's "
         f"{n['held_out_cells']} health states are held out at every speed. A "
         "conventional alarm fires when the point estimate is past the "
-        "threshold; the agent confirms only when the whole 90% interval is.")
+        "threshold; Confirmed needs the whole 90% interval past it.")
     cols = st.columns(2, gap="large")
     for col, (t, name) in zip(cols, _TARGETS.items()):
         s = mm["targets"][t]["test"]
+        ht = S.marine_headline(mm, t)
         with col:
             st.markdown(f'<div class="ua-panel-h">{name}</div>', unsafe_allow_html=True)
             C.table(["", "Conventional alarm", "Uncertainty-aware"], [
-                ["False alarms while healthy", C.pct(s["naive_false_alarm_rate"]),
-                 C.pct(s["ua_false_alarm_rate"])],
+                ["False alarms while healthy",
+                 _count_ci(ht["naive_k"], ht["n_healthy"], ht["naive_ci"]),
+                 _count_ci(ht["ua_k"], ht["n_healthy"], ht["ua_ci"])],
                 ["Precision", C.pct(s["naive_precision"]), C.pct(s["ua_precision"])],
                 ["Degraded points detected", C.pct(s["naive_detection_rate"]),
                  C.pct(s["ua_confirmed_rate_when_degraded"])],
@@ -141,10 +224,14 @@ def _marine(mm: dict) -> None:
             ], emphasis_cols=(2,))
     C.note(
         "The trade-off, stated plainly: when the plant is healthy the "
-        "conventional alarm is wrong about 1 time in 20, and a confirmed "
-        "alert almost never is. The price is that confirmed alerts come later "
-        "and cover fewer degraded points. The watch tier keeps the early "
-        "warning and asks the operator to gather evidence rather than act.")
+        "conventional alarm is wrong about 1 time in "
+        f"{1 / h['naive_rate']:.0f}, and a confirmed alert rarely is "
+        f"({h['ua_k']} times in {h['n_healthy']:,}). The price is that confirmed "
+        "alerts come later and cover fewer degraded points. The watch tier "
+        "keeps the early warning and asks the operator to gather evidence "
+        "rather than act.")
+
+    _matched(mm)
 
     C.section("Interval quality")
     rows = []
@@ -153,8 +240,8 @@ def _marine(mm: dict) -> None:
         rows.append([name, _f4(s["rmse"]), C.pct(s["coverage_split"]),
                      C.pct(s["coverage_adaptive"]), _f4(s["mean_width_split"]),
                      _f4(s["mean_width_adaptive"])])
-    C.table(["", "RMSE", "Coverage, constant width", "Coverage, adaptive",
-             "Mean width, constant", "Mean width, adaptive"],
+    C.table(["", "RMSE", "Coverage, constant width", "Coverage, speed-adaptive",
+             "Mean width, constant", "Mean width, speed-adaptive"],
             rows, emphasis_cols=(3, 5))
 
     worst = min(((r["coverage_adaptive"], r["v"], name)
@@ -163,8 +250,8 @@ def _marine(mm: dict) -> None:
     C.section(
         "Coverage by ship speed",
         "Constant-width intervals under-cover at 3 kn, where the plant's "
-        "health is hardest to observe; the adaptive interval widens there and "
-        "holds the stated level. It does not hold it at every speed: the "
+        "health is hardest to observe; the speed-adaptive interval widens there "
+        "and holds the stated level. It does not hold it at every speed: the "
         f"lowest is {C.pct(worst[0])} for {worst[2]} at "
         f"{worst[1]:.0f} kn. The 90% is an average over all test rows, not a "
         "promise for each speed.")
@@ -175,28 +262,38 @@ def _marine(mm: dict) -> None:
     st.plotly_chart(_calib_fig(mm), width="stretch", key="t_calib",
                     config=C.CHART_CONFIG)
 
+    voy = C.load_marine_voyage()
+    wash = S.wash_hour(voy)
     C.section(
         "Alert episodes on the replay voyage",
-        "Debounced raises over 720 hours, with a compressor wash at hour 560.")
-    rows, em_rows = [], []
+        f"Alerts raised after {mm['persist']} flagged hours in a row, over "
+        f"{len(voy):,} hours"
+        + (f", with a compressor wash at hour {wash}." if wash is not None else "."))
+    rows, em_rows, uppers = [], [], []
     for t, name in _TARGETS.items():
         ep = mm["targets"][t]["voyage"]["episodes"]
-        for label, key in (("Conventional alarm", "naive"),
-                           ("Watch", "ua_watch"),
-                           ("Confirmed", "ua_confirmed")):
+        burden = S.alert_burden(voy, t, mm["thresholds"][t])
+        uppers.append((name, burden["healthy_hours"], burden["upper_if_zero"]))
+        for label, key, bkey in (("Conventional alarm", "naive", "conventional"),
+                                 ("Watch", "ua_watch", "watch"),
+                                 ("Confirmed", "ua_confirmed", "confirmed")):
             e = ep[key]
             if key == "ua_confirmed":
                 em_rows.append(len(rows))
             rows.append([name if key == "naive" else "", label, e["n_raises"],
-                         e["n_false_raises"], _num(e["first_true_raise"]),
-                         _num(e["detection_delay_steps"]),
-                         e["steps_in_false_alarm"]])
+                         e["n_false_raises"], f"{burden[bkey]['per_1000']:.1f}",
+                         _num(e["first_true_raise"]),
+                         _num(e["detection_delay_steps"])])
     C.table(["Target", "Feed", "Raises", "Raised while healthy",
-             "First true raise, hour", "Delay, hours",
-             "Hours alerting while healthy"],
+             "Per 1,000 healthy hours", "First true raise, hour", "Delay, hours"],
             rows, align="llrrrrr", emphasis_rows=tuple(em_rows))
-    st.caption("Watch raises while the plant is still healthy are the intended "
-               "early warning: they ask for evidence, not action.")
+    name, hours, upper = uppers[0]
+    st.caption(
+        "Watch raises while the plant is still healthy are the intended early "
+        f"warning: they ask for evidence, not action. Zero in {hours} healthy "
+        f"hours ({name}) only says the rate is probably below {upper:.1f} per "
+        "1,000 hours. The replay steps one hour at a time, so it cannot show "
+        "alert rates per 10 minutes, the unit alarm-management guidance uses.")
 
 
 # ---------------------------------------------------------------------------
@@ -208,9 +305,9 @@ def _monthly_fig(em: dict) -> go.Figure:
     x = pd.to_datetime(bm["month"])
     fig = go.Figure()
     for col, name, color, width, dash in (
-        ("coverage_raw", "Quantile model, uncalibrated", C.INK3, 1.2, "dot"),
-        ("coverage_static", "Static conformal (CQR)", C.INK2, 1.3, "solid"),
-        ("coverage_aci", "Adaptive conformal (ACI)", C.BAND, 1.8, "solid"),
+        ("coverage_raw", "Uncalibrated", C.INK3, 1.2, "dot"),
+        ("coverage_static", "Static conformal", C.INK2, 1.3, "solid"),
+        ("coverage_aci", "Drift-adaptive", C.BAND, 1.8, "solid"),
     ):
         fig.add_trace(go.Scatter(
             x=x, y=bm[col], mode="lines+markers", name=name,
@@ -233,9 +330,9 @@ def _energy_calib_fig(em: dict) -> go.Figure:
         hoverinfo="skip", line={"color": C.INK3, "width": 1.1, "dash": "dash"}))
     fig.add_trace(go.Scatter(
         x=cc["nominal"], y=cc["cqr_static"], mode="lines+markers",
-        name="Static conformal (CQR)", line={"color": C.INK2, "width": 1.4},
+        name="Static conformal", line={"color": C.INK2, "width": 1.4},
         marker={"size": 7, "color": C.INK2, "line": {"color": C.BG, "width": 1.5}},
-        hovertemplate="nominal %{x:.0%}: %{y:.1%}<extra></extra>"))
+        hovertemplate="stated %{x:.0%}: %{y:.1%}<extra></extra>"))
     C.style_fig(fig, 320, hovermode="closest")
     fig.update_xaxes(range=[0.48, 0.97], tickformat=".0%", title_text="Stated coverage")
     fig.update_yaxes(range=[0.48, 0.97], tickformat=".0%", title_text="Measured coverage")
@@ -243,25 +340,43 @@ def _energy_calib_fig(em: dict) -> go.Figure:
 
 
 def _energy(em: dict) -> None:
-    cov, wid, wm = em["coverage"], em["mean_width_mw"], em["worst_month_coverage"]
+    cov, wid = em["coverage"], em["mean_width_mw"]
     acc = em["accuracy"]
+    miss, weeks = em.get("misses", {}), em.get("weekly_coverage", {})
+    bound = em.get("aci_long_run_bound_pp")
     C.section(
-        "Interval methods on the test period",
+        "Three steps to a band that holds",
         f"{em['n']['test']:,} hourly forecasts from January 2019 to September "
         "2020, after training on 2015 to 2017 and calibrating on 2018. Model "
         f"error is {acc['mae_model']:,.0f} MW MAE against "
-        f"{acc['mae_persistence']:,.0f} MW for persistence; only calibrated "
-        "intervals make that skill usable for reserve sizing.")
-    C.table(["Method", "Coverage", "Mean width, MW", "Worst month"], [
-        ["Quantile model, uncalibrated", C.pct(cov["raw_quantile_regression"]),
-         _mw(wid["raw_quantile_regression"]), C.pct(wm["coverage_raw"])],
-        ["Constant-width split conformal", C.pct(cov["split_constant_width"]),
-         _mw(wid["split_constant_width"]), "–"],
-        ["Static conformal (CQR)", C.pct(cov["cqr_static"]), _mw(wid["cqr_static"]),
-         C.pct(wm["coverage_static"])],
-        ["Adaptive conformal (ACI)", C.pct(cov["cqr_aci"]), _mw(wid["cqr_aci"]),
-         C.pct(wm["coverage_aci"])],
-    ], emphasis_rows=(3,))
+        f"{acc['mae_persistence']:,.0f} MW for persistence. The drift-adaptive "
+        "band's long-run 90% is close to guaranteed by its update rule"
+        + (f" (within ±{bound:.1f} points over this many hours)" if bound else "")
+        + ", so the real test is local: weeks and months.")
+
+    def sides(k):
+        m = miss.get(k)
+        return f"{C.pct(m['below'])} / {C.pct(m['above'])}" if m else "–"
+
+    def wk(k, f):
+        w = weeks.get(k)
+        return f(w) if w else "–"
+
+    rows = []
+    for label, k, ck, wk_key in (
+            ("Uncalibrated quantile model", "raw", "raw_quantile_regression", "raw_quantile_regression"),
+            ("Static conformal, calibrated on 2018", "static", "cqr_static", "cqr_static"),
+            ("Drift-adaptive conformal", "adaptive", "cqr_aci", "cqr_aci")):
+        rows.append([label, C.pct(cov[ck]), sides(k), _mw(wid[wk_key]),
+                     wk(k, lambda w: C.pct(w["min"])),
+                     wk(k, lambda w: f"{w['weeks_below_85pct']} of {w['weeks']}")])
+    C.table(["Method", "Coverage", "Misses below / above", "Mean width, MW",
+             "Worst week", "Weeks below 85%"], rows, emphasis_rows=(2,))
+    st.caption(
+        "The drift-adaptive band moves its lower and upper edges separately, "
+        "each aiming to miss 1 hour in 20, and learns from an outcome only "
+        f"{em.get('feedback_delay_h', 5)} hours after the forecast, when the "
+        "actual load would be published.")
 
     left, right = st.columns([0.62, 0.38], gap="large")
     with left:
@@ -276,43 +391,51 @@ def _energy(em: dict) -> None:
                         config=C.CHART_CONFIG)
 
     et = C.load_energy_test()
-    bias = et["y"] - et["mid"]  # negative: the forecast was too high
-    a0 = em["alerts"]["risk_watch"]
-    C.section(
-        "What do the flags mark?",
-        "Flagged hours have larger forecast errors, but mostly in the safe "
-        "direction: the forecast was too high. Under the fixed reserve rule, "
-        "shortfalls are only slightly more common when a flag is up "
-        f"({C.pct(a0['fixed_rule_shortfall_rate_when_flagged'])} of hours, "
-        f"against {C.pct(a0['fixed_rule_shortfall_rate_when_not_flagged'])}). "
-        "So the flags mark uncertain hours; they do not yet predict "
-        "shortfalls. Tuning them against real shortfalls is pilot work.")
-    rows = []
-    for flag, label in (("risk_watch", "Shortfall risk, watch"),
-                        ("risk_confirmed", "Shortfall risk, confirmed"),
-                        ("uncertainty_high", "Wide interval")):
-        a = em["alerts"][flag]
-        f = et[flag].astype(bool)
-        rows.append([label, C.pct(a["share_of_hours"]),
-                     _mw(a["mean_abs_error_mw_when_flagged"]),
-                     _mw(a["mean_abs_error_mw_when_not_flagged"]),
-                     f"{bias[f].mean():+,.0f}",
-                     C.pct(a["fixed_rule_shortfall_rate_when_flagged"]),
-                     C.pct(a["fixed_rule_shortfall_rate_when_not_flagged"])])
-    C.table(["Flag", "Share of hours", "Error when flagged, MW",
-             "Error otherwise, MW", "Mean bias when flagged, MW",
-             "Shortfall hours, flagged", "Shortfall hours, otherwise"],
-            rows, emphasis_cols=(4, 5))
-    st.caption("Error is the mean absolute error of the median forecast. Bias "
-               "is actual minus forecast: negative means the forecast was too "
-               "high. Shortfall hours are measured against the fixed reserve rule.")
+    r = em["reserve"]
+    ra = em.get("reserve_alert")
+    al = em["alerts"]
+    if ra:
+        w, c = ra["test"]["watch"], ra["test"]["confirmed"]
+        lede = (
+            "The event: load above committed capacity (median forecast plus "
+            f"the fixed {r['static_reserve_mw']:,.0f} MW reserve), which happened "
+            f"in {C.pct(ra['base_rate_test'])} of test hours. The alert estimates "
+            "that chance from the forecast's spread, the time of day and recent "
+            "shortfalls; it was fitted and its thresholds set on 2018 only. "
+            f"In Watch hours load ran short {C.pct(w['precision'])} of the time, "
+            f"about {w['lift']:.1f}× the usual rate, but Watch caught only "
+            f"{C.pct(w['recall'], 0)} of all shortfall hours.")
+        if c["precision"] is not None and c["precision"] <= w["precision"]:
+            lede += " Confirmed is not yet sharper than Watch on this data."
+        C.section("Does the shortfall alert predict shortfalls?", lede)
+        rows = []
+        for label, ev, flag in (("Shortfall risk: Watch", w, "risk_watch"),
+                                ("Shortfall risk: Confirmed", c, "risk_confirmed")):
+            rows.append([label, C.pct(ev["share_of_hours"]), C.pct(ev["precision"]),
+                         C.pct(ev["shortfall_rate_when_not_flagged"]),
+                         C.pct(ev["recall"], 0), f"{al[flag]['raises_per_week']:.1f}"])
+        u = al["uncertainty_high"]
+        rows.append(["Uncertain forecast", C.pct(u["share_of_hours"]),
+                     C.pct(u["fixed_rule_shortfall_rate_when_flagged"]),
+                     C.pct(u["fixed_rule_shortfall_rate_when_not_flagged"]),
+                     C.pct(u["share_of_fixed_rule_shortfalls_flagged"], 0),
+                     f"{u['raises_per_week']:.1f}"])
+        C.table(["Flag", "Share of hours", "Ran short, flagged", "Ran short, otherwise",
+                 "Shortfall hours caught", "Alerts per week"], rows, emphasis_cols=(2,))
+        prev = ra.get("previous_definition", {}).get("own_event_test")
+        if prev:
+            st.caption(
+                "The earlier rule, \"the 95% bound needs more than "
+                f"{ra['previous_definition']['reference_mw']:,.0f} MW of reserve\", "
+                "did not predict its own event: load passed that level in "
+                f"{C.pct(prev['precision'], 2)} of flagged hours against "
+                f"{C.pct(prev['shortfall_rate_when_not_flagged'], 2)} of the others.")
 
     C.section("Reserve policies, as measured")
-    r = em["reserve"]
     rows = []
-    for label, key in (("Fixed rule", "fixed_rule"),
-                       ("Recommended, conformal dynamic", "conformal_dynamic"),
-                       ("Fixed rule tuned in hindsight to the same shortfall rate",
+    for label, key in (("Fixed reserve", "fixed_rule"),
+                       ("Recommended: 95% upper bound − median", "conformal_dynamic"),
+                       ("Fixed reserve tuned in hindsight to the same shortfall rate",
                         "fixed_rule_matched_to_dynamic_shortfall")):
         d = r[key]
         rows.append([label, _mw(d["mean_reserve_mw"]), C.pct(d["shortfall_frequency"]),
@@ -322,24 +445,26 @@ def _energy(em: dict) -> None:
              "99th percentile shortfall, MW", "Largest shortfall, MW"],
             rows, emphasis_rows=(1,))
     # the source series holds runs where the "actual" load repeats one value
-    run = (et["y"] != et["y"].shift()).cumsum()
-    flat = et.groupby(run)["y"].transform("size") >= 4
-    if flat.any():
+    if "flat" in et:
+        flat = et["flat"].astype(bool)
+    else:
+        run = (et["y"] != et["y"].shift()).cumsum()
+        flat = et.groupby(run)["y"].transform("size") >= 4
+    if flat.any() and flat[et["shortfall_static"].idxmax()]:
         worst = et.loc[et["shortfall_static"].idxmax()]
-        if flat[et["shortfall_static"].idxmax()]:
-            st.caption(
-                "The largest shortfalls fall on "
-                f"{worst['target_time']:%d %B %Y}, inside {int(flat.sum())} hours "
-                "where the source data repeats one load value, most likely a "
-                "gap in the data rather than a real event. Leaving those hours "
-                "out, the largest shortfall is "
-                f"{_mw(et.loc[~flat, 'shortfall_static'].max())} MW for the fixed "
-                f"rule and {_mw(et.loc[~flat, 'shortfall_dynamic'].max())} MW for "
-                "the dynamic rule.")
+        st.caption(
+            "The largest shortfalls fall on "
+            f"{worst['target_time']:%d %B %Y}, inside {int(flat.sum())} hours "
+            "where the source data repeats one load value, most likely a "
+            "gap in the data rather than a real event. Leaving those hours "
+            "out, the largest shortfall is "
+            f"{_mw(et.loc[~flat, 'shortfall_static'].max())} MW for the fixed "
+            f"reserve and {_mw(et.loc[~flat, 'shortfall_dynamic'].max())} MW for "
+            "the recommended one.")
     C.note(
-        "An honest reading: on this public dataset the dynamic rule keeps the "
-        "stated risk level and cuts the 99th-percentile shortfall, but holds "
-        "more reserve on average than a fixed rule tuned in hindsight. Without "
+        "An honest reading: on this public dataset the recommended reserve keeps "
+        "the stated risk level and cuts the 99th-percentile shortfall, but holds "
+        "more reserve on average than a fixed reserve tuned in hindsight. Without "
         "weather forecasts or plant-level signals the intervals are calibrated "
         "but not yet sharp, and sharper inputs are what a pilot with "
         "operational data would add.")
@@ -389,16 +514,18 @@ def _dial_fig(sweep: pd.DataFrame, level: int) -> go.Figure:
     C.style_fig(fig, 300, top=58, hovermode="closest")
     fig.update_layout(legend={"y": 1.14})
     fig.update_xaxes(tickformat=".0%", title_text="Stated coverage")
-    fig.update_yaxes(tickformat=".0%", rangemode="tozero")
+    fig.update_yaxes(tickformat=".0%", rangemode="tozero", row=1, col=1)
+    # false-alarm rates sit between 0% and a few %: whole-percent ticks repeat
+    fig.update_yaxes(tickformat=".1~%", rangemode="tozero", nticks=5, row=1, col=2)
     return fig
 
 
 def _dial(mm: dict) -> None:
     C.section(
         "Pick a confidence level",
-        "Intervals are recomputed live from the calibration scores and the "
-        "held-out test predictions. A higher stated level means wider "
-        "intervals: fewer false alarms, later confirmation.")
+        "Speed-adaptive intervals are recomputed live from the calibration "
+        "scores and the held-out test predictions. A higher stated level means "
+        "wider intervals: fewer false alarms, later confirmation.")
     level = st.slider("Stated coverage", 50, 99, 90, 1, format="%d%%",
                       key="t_level")
     sweep = _level_sweep()
@@ -420,6 +547,7 @@ def show() -> None:
         "the pipeline artifacts when the page loads.")
     mm = C.load_marine_metrics()
     em = C.load_energy_metrics()
+    _summary(mm, em)
     tab_m, tab_e, tab_d = st.tabs(["Marine", "Energy", "Confidence dial"])
     with tab_m:
         _marine(mm)
