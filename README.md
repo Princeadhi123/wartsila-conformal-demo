@@ -26,7 +26,7 @@ concurrent alerts, fuel price, replay window) sit in each console's
 
 ![Animated preview of the uncertainty-aware demo](deliverables/demo_preview.gif)
 
-- [Watch the full narrated demo (MP4, 2 min 21 s)](deliverables/project_demo_tighter_transitions.mp4)
+- [Watch the full narrated demo (MP4, 2 min 26 s)](deliverables/project_demo_tighter_transitions.mp4)
 - [Live app](https://wartsila-conformal-demo.streamlit.app/)
 
 The video, GIF and poster are rendered from the running app by

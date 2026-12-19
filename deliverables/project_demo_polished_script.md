@@ -1,46 +1,66 @@
 # Project demo video — narration script (editable)
 
-Narration is read by a local Kokoro ONNX voice (af_heart, en-US,
-24 kHz). Scene 7, the noise stress test, is new; the other scenes keep
-the wording of the first video.
+Narration is read by a local Kokoro ONNX voice (af_heart, en-US, 24 kHz).
+The video is rebuilt from the current app (Streamlit 1.68): nine scenes,
+about 2 min 26 s. Figures are spoken with their uncertainty where it matters
+(for example the wide 6× to 60× range behind "about nineteen times fewer
+false alarms"), and the advisory is described as advisory only.
 
 To change the video, edit the sentences in `scripts/video/narration.json`
-and run `scripts/video/build.sh` (see its header). It rebuilds the
-narration, subtitles, both MP4s, the GIF, the poster and the contact
-sheet from the running app.
+and run `scripts/video/build.sh MODELS_DIR [APP_URL]` (see its header). It
+rebuilds the narration, subtitles, both MP4s, the GIF, the poster and the
+contact sheet from the running app.
 
-## Scene 1 · 0:00–0:12 — "When should an operator trust an AI alert?"
+## Scene 1 · 0:00–0:09 — "When should an operator trust an AI alert?"
 
-> An AI prediction is useful only when an operator knows when to trust it. This research demo brings uncertainty, evidence, and operational context into one decision console.
+> A prediction only helps an operator who knows when to trust it. This research demo shows the uncertainty and the evidence behind every alert.
 
-## Scene 2 · 0:12–0:27 — "Predict. Calibrate. Explain."
+On screen: Title card over the overview chart's compressor-health band.
 
-> Machine learning estimates equipment health and future electricity demand. Conformal calibration adds prediction intervals. The system then turns interval evidence into alerts and retrieves relevant procedures to support the operator.
+## Scene 2 · 0:09–0:23 — "Predict. Calibrate. Explain."
 
-## Scene 3 · 0:27–0:44 — "Marine: watch before acting"
+> Machine learning estimates equipment health and electricity demand. Each estimate gets an interval that holds the true value in about nine of ten cases. Alerts come from that interval, and each one cites its procedures.
 
-> In the marine replay, a public gas turbine simulator provides the operating data. The blue band shows uncertainty around the health estimate. When that band crosses the action threshold, the agent raises a watch alert: gather evidence before committing to maintenance.
+On screen: Overview page: hero chart, the 88.7% coverage tile (95% CI 87.4–90.0%), then step 2 of How it works.
 
-## Scene 4 · 0:44–1:00 — "Confirmed means stronger evidence"
+## Scene 3 · 0:23–0:37 — "Marine: watch before acting"
 
-> A confirmed alert requires the entire interval to pass the threshold. This reduces premature escalation, but can delay confirmation. The console keeps both watch and confirmed states visible, alongside the conventional point estimate alarms.
+> A public gas turbine simulator stands in for a ship's engine. The blue band is the ninety percent interval around compressor health. When it reaches the threshold, the agent raises a watch: gather evidence, no action yet.
 
-## Scene 5 · 1:00–1:14 — "Same evidence. Less overload."
+On screen: Marine console flipping from hour 318 to 347: the 90% band, the Watch marker, the Compressor readout and the What to notice line.
 
-> Operators do not always have time for a long explanation. Simulated alert pressure switches the advisory from a detailed view to a focused set of actions. The underlying prediction and alert decision stay the same.
+## Scene 4 · 0:37–1:02 — "Confirmed means stronger evidence"
 
-## Scene 6 · 1:14–1:28 — "Energy: plan with uncertainty"
+> A confirmed alert needs the whole interval past the threshold. Conventional alarms use the point estimate alone; two came while the compressor was still healthy. The price is time: the watch came within an hour of the fault, but confirmation took over a day. On test data, the agent raised about nineteen times fewer false alarms, with a wide range, six to sixty, because there were only three such events.
 
-> The energy console forecasts Finnish residual load three hours ahead. Calibrated intervals support reserve planning, and rolling coverage charts monitor performance. Coverage applies across cases, not to every individual forecast.
+On screen: Hours 422 to 435 with Ground truth on: the Confirmed alert at hour 432, the two false conventional alarms (hollow triangles at 361 and 387), the two alert feeds (Watch at 405, Confirmed at 432), then the Validation summary (~19×, range about 6× to 60×).
 
-## Scene 7 · 1:28–1:54 — "Messy data: what still holds"
+## Scene 5 · 1:02–1:14 — "Same evidence. Less overload."
 
-> Field data is messier than public benchmarks. The noise stress test adds sensor noise, transmitter drift, and frozen grid feeds. With recalibration, the marine interval stays close to its stated coverage, even at eight times normal noise. Without it, coverage collapses, so coverage is what operators should monitor. When grid feeds freeze, adaptive calibration widens the energy band and holds its coverage.
+> Operators do not always have time to read. When other alerts pile up, the advisory shrinks to a short list of actions. The alert itself stays the same, and the advice is advisory only.
 
-## Scene 8 · 1:54–2:09 — "Optional LLM. Fixed numerical evidence."
+On screen: The same hour-347 Watch advisory side by side: Standard with no other alerts, Focus with five more alerts from other assets; the computed confidence statement and the Advisory only caption.
 
-> Optional GPT O S S writes explanations from retrieved knowledge. Numerical confidence stays computed by the app. Operators can inspect citations, and an offline composer takes over if the language model fails.
+## Scene 6 · 1:14–1:33 — "Energy: plan with uncertainty"
 
-## Scene 9 · 2:09–2:21 — "From prediction to an informed decision"
+> The energy console forecasts Finland's residual load three hours ahead. Played from the ninth of May, it confirms a shortfall risk, and a few hours later load really does exceed committed capacity. Coverage holds across many hours, not for each forecast: ninety percent over twenty-one months of drift.
 
-> A research demonstration, not a production safety system. Public data and synthetic manuals support the next step: human review and validation with real operators.
+On screen: Energy console played from 09 May 2019: the Confirmed shortfall-risk alert for 10 May 01:00, then actual load above committed capacity at 10 May 05:00; then the rolling 30-day coverage chart (drift-adaptive band 90.0% over 21 months).
+
+## Scene 7 · 1:33–2:01 — "Messy data: what still holds"
+
+> Field data is messier, so the stress test adds sensor noise, a drifting transmitter and frozen grid feeds. Retrained and recalibrated, the marine band keeps about ninety percent coverage at eight times normal noise, but confirms far fewer faults. Without recalibration, coverage falls to about a third, so coverage is what to monitor in the field. With frozen grid feeds, the drift-adaptive band widens and keeps about eighty-nine percent.
+
+On screen: Noise stress test: the three tabs; 8× noise retrained and recalibrated (coverage about 90%, far fewer degraded points confirmed); Not recalibrated (coverage 32%); frozen grid feeds (drift-adaptive band 89.3%, wider band).
+
+## Scene 8 · 2:01–2:15 — "Optional language model. Computed numbers."
+
+> An optional language model can write the advisory text. The numbers and the confidence statement are always computed by the app. Sources are cited, and without a model, as here, an offline composer writes the text.
+
+On screen: The hour-432 advisory: headline, computed confidence statement, the cited sources, and the provenance caption (deterministic composer, advisory only).
+
+## Scene 9 · 2:15–2:26 — "From prediction to an informed decision"
+
+> A research demonstration, not a production safety system. Public data and synthetic manuals; the next step is validation with real operators.
+
+On screen: Closing card.

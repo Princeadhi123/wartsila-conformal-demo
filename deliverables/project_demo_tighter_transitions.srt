@@ -1,119 +1,120 @@
 1
-00:00:00,450 --> 00:00:04,994
-An AI prediction is useful only when an operator knows when to trust it.
+00:00:00,450 --> 00:00:03,885
+A prediction only helps an operator who knows when to trust it.
 
 2
-00:00:05,114 --> 00:00:11,706
-This research demo brings uncertainty, evidence, and operational context into
-one decision console.
+00:00:04,005 --> 00:00:08,805
+This research demo shows the uncertainty and the evidence behind every alert.
 
 3
-00:00:12,506 --> 00:00:16,815
-Machine learning estimates equipment health and future electricity demand.
+00:00:09,605 --> 00:00:13,295
+Machine learning estimates equipment health and electricity demand.
 
 4
-00:00:16,935 --> 00:00:19,794
-Conformal calibration adds prediction intervals.
+00:00:13,415 --> 00:00:18,535
+Each estimate gets an interval that holds the true value in about nine of ten
+cases.
 
 5
-00:00:19,914 --> 00:00:26,634
-The system then turns interval evidence into alerts and retrieves relevant
-procedures to support the operator.
+00:00:18,655 --> 00:00:22,239
+Alerts come from that interval, and each one cites its procedures.
 
 6
-00:00:27,434 --> 00:00:32,405
-In the marine replay, a public gas turbine simulator provides the operating
-data.
+00:00:23,039 --> 00:00:26,773
+A public gas turbine simulator stands in for a ship's engine.
 
 7
-00:00:32,525 --> 00:00:35,533
-The blue band shows uncertainty around the health estimate.
+00:00:26,893 --> 00:00:30,882
+The blue band is the ninety percent interval around compressor health.
 
 8
-00:00:35,653 --> 00:00:43,311
-When that band crosses the action threshold, the agent raises a watch alert:
-gather evidence before committing to maintenance.
+00:00:31,002 --> 00:00:36,485
+When it reaches the threshold, the agent raises a watch: gather evidence, no
+action yet.
 
 9
-00:00:44,111 --> 00:00:48,314
-A confirmed alert requires the entire interval to pass the threshold.
+00:00:37,285 --> 00:00:40,911
+A confirmed alert needs the whole interval past the threshold.
 
 10
-00:00:48,434 --> 00:00:52,445
-This reduces premature escalation, but can delay confirmation.
+00:00:41,031 --> 00:00:46,706
+Conventional alarms use the point estimate alone; two came while the
+compressor was still healthy.
 
 11
-00:00:52,565 --> 00:00:59,221
-The console keeps both watch and confirmed states visible, alongside the
-conventional point estimate alarms.
+00:00:46,826 --> 00:00:52,330
+The price is time: the watch came within an hour of the fault, but
+confirmation took over a day.
 
 12
-00:01:00,021 --> 00:01:03,498
-Operators do not always have time for a long explanation.
+00:00:52,450 --> 00:01:01,879
+On test data, the agent raised about nineteen times fewer false alarms, with a
+wide range, six to sixty, because there were only three such events.
 
 13
-00:01:03,618 --> 00:01:09,613
-Simulated alert pressure switches the advisory from a detailed view to a
-focused set of actions.
+00:01:02,679 --> 00:01:05,090
+Operators do not always have time to read.
 
 14
-00:01:09,733 --> 00:01:13,210
-The underlying prediction and alert decision stay the same.
+00:01:05,210 --> 00:01:09,477
+When other alerts pile up, the advisory shrinks to a short list of actions.
 
 15
-00:01:14,010 --> 00:01:18,042
-The energy console forecasts Finnish residual load three hours ahead.
+00:01:09,597 --> 00:01:13,607
+The alert itself stays the same, and the advice is advisory only.
 
 16
-00:01:18,162 --> 00:01:23,623
-Calibrated intervals support reserve planning, and rolling coverage charts
-monitor performance.
+00:01:14,407 --> 00:01:18,781
+The energy console forecasts Finland's residual load three hours ahead.
 
 17
-00:01:23,743 --> 00:01:27,882
-Coverage applies across cases, not to every individual forecast.
+00:01:18,901 --> 00:01:26,218
+Played from the ninth of May, it confirms a shortfall risk, and a few hours
+later load really does exceed committed capacity.
 
 18
-00:01:28,682 --> 00:01:31,498
-Field data is messier than public benchmarks.
+00:01:26,338 --> 00:01:32,738
+Coverage holds across many hours, not for each forecast: ninety percent over
+twenty-one months of drift.
 
 19
-00:01:31,618 --> 00:01:36,269
-The noise stress test adds sensor noise, transmitter drift, and frozen grid
-feeds.
+00:01:33,538 --> 00:01:40,151
+Field data is messier, so the stress test adds sensor noise, a drifting
+transmitter and frozen grid feeds.
 
 20
-00:01:36,389 --> 00:01:43,194
-With recalibration, the marine interval stays close to its stated coverage,
-even at eight times normal noise.
+00:01:40,271 --> 00:01:49,231
+Retrained and recalibrated, the marine band keeps about ninety percent
+coverage at eight times normal noise, but confirms far fewer faults.
 
 21
-00:01:43,314 --> 00:01:47,645
-Without it, coverage collapses, so coverage is what operators should monitor.
+00:01:49,351 --> 00:01:55,410
+Without recalibration, coverage falls to about a third, so coverage is what to
+monitor in the field.
 
 22
-00:01:47,765 --> 00:01:53,439
-When grid feeds freeze, adaptive calibration widens the energy band and holds
-its coverage.
+00:01:55,530 --> 00:02:00,863
+With frozen grid feeds, the drift-adaptive band widens and keeps about eighty-
+nine percent.
 
 23
-00:01:54,239 --> 00:01:59,039
-Optional GPT O S S writes explanations from retrieved knowledge.
+00:02:01,663 --> 00:02:05,055
+An optional language model can write the advisory text.
 
 24
-00:01:59,159 --> 00:02:02,103
-Numerical confidence stays computed by the app.
+00:02:05,175 --> 00:02:09,229
+The numbers and the confidence statement are always computed by the app.
 
 25
-00:02:02,223 --> 00:02:08,239
-Operators can inspect citations, and an offline composer takes over if the
-language model fails.
+00:02:09,349 --> 00:02:14,490
+Sources are cited, and without a model, as here, an offline composer writes
+the text.
 
 26
-00:02:09,039 --> 00:02:12,410
+00:02:15,290 --> 00:02:18,661
 A research demonstration, not a production safety system.
 
 27
-00:02:12,530 --> 00:02:19,378
-Public data and synthetic manuals support the next step: human review and
-validation with real operators.
+00:02:18,781 --> 00:02:24,242
+Public data and synthetic manuals; the next step is validation with real
+operators.

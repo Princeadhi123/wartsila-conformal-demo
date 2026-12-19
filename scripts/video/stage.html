@@ -143,8 +143,8 @@ window.setup = async function setup(plan, sceneIds) {
       const side = $('div', 'side', layer);
       Object.assign(side.style, { left: sc.side.rect[0] + 'px', top: sc.side.rect[1] + 'px', width: sc.side.rect[2] + 'px' });
       if (sc.side.ctx) {
-        $('div', 'ctx-label', side, sc.side.ctx.label);
-        rec.ctx = { el: $('div', 'ctx-value', side, sc.side.ctx.value || ''), c: sc.side.ctx };
+        const lab = $('div', 'ctx-label', side, sc.side.ctx.label);
+        rec.ctx = { lab, el: $('div', 'ctx-value', side, sc.side.ctx.value || ''), c: sc.side.ctx };
       }
       const notes = $('div', 'notes', side);
       for (const n of sc.side.notes || []) {
@@ -220,7 +220,10 @@ window.render = function render(t) {
       P.el.style.opacity = pv;
       if (P.label) P.label.style.opacity = pv;
       let fi = 0;
-      if (p.flip) {
+      if (p.flip && p.flip.times) {
+        // explicit times: frame i from flip.times[i] on
+        p.flip.times.forEach((ft, i) => { if (t >= ft) fi = i; });
+      } else if (p.flip) {
         const u = clamp((t - p.flip.t0) / Math.max(1e-6, p.flip.t1 - p.flip.t0), 0, 1);
         fi = Math.min(P.frames.length - 1, Math.floor(u * P.frames.length));
       }
@@ -249,8 +252,10 @@ window.render = function render(t) {
       const c = r.ctx.c;
       let v = c.value || '';
       if (c.values) { const P = r.panes.find((q) => q.p.ctxSource); v = c.values[P ? Math.max(0, P.cur) : 0]; }
-      if (c.after && t >= c.after.t) v = c.after.value;
+      let l = c.label;
+      if (c.after && t >= c.after.t) { v = c.after.value; l = c.after.label || l; }
       if (r.ctx.el.textContent !== v) r.ctx.el.textContent = v;
+      if (r.ctx.lab.textContent !== l) r.ctx.lab.textContent = l;
     }
     if (r.side) r.side.style.opacity = sc.side.t1 != null ? vis(t, sc.side.t0, sc.side.t1, 0.4) : 1;
     for (const N of r.notes) N.el.style.opacity = ease((t - N.n.t) / 0.4);

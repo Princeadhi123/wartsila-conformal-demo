@@ -237,7 +237,10 @@ def _live(df, alerts, metrics, window):
     usual = metrics.get("reserve_alert", {}).get("base_rate_calibration_2018", 0.05)
 
     watch_state = episodes(df["risk_watch"].to_numpy(dtype=bool), persist=2)
-    conf_state = episodes(df["risk_confirmed"].to_numpy(dtype=bool), persist=2)
+    # same rule as the alert feed: a raised shortfall-risk episode reads Confirmed
+    # whenever the hour itself meets the Confirmed level, or Confirmed has persisted
+    conf_state = (episodes(df["risk_confirmed"].to_numpy(dtype=bool), persist=2)
+                  | (watch_state & df["risk_confirmed"].to_numpy(dtype=bool)))
     unc_state = episodes(df["uncertainty_high"].to_numpy(dtype=bool), persist=2)
     active = int(watch_state[step]) + int(unc_state[step]) + cfg["extra"]
     new = sum(1 for a in alerts if step - 24 < a["step"] <= step)
