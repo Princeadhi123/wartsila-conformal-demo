@@ -117,10 +117,13 @@ def _marine(mm: dict) -> None:
     n = mm["n"]
     C.section(
         "Alert quality on held-out data",
-        f"{n['test']:,} test rows from {n['held_out_cells']} operating points "
-        "the models never saw. A conventional alarm fires when the point "
-        "estimate is past the threshold; the agent confirms only when the whole "
-        "90% interval is.")
+        f"{n['test']:,} test rows: a random fifth of the simulator grid, kept "
+        "out of training and calibration. Each row is a combination of speed "
+        "and health state the models never saw, although most of those health "
+        "states appear in training at other speeds. The replay voyage's "
+        f"{n['held_out_cells']} health states are held out at every speed. A "
+        "conventional alarm fires when the point estimate is past the "
+        "threshold; the agent confirms only when the whole 90% interval is.")
     cols = st.columns(2, gap="large")
     for col, (t, name) in zip(cols, _TARGETS.items()):
         s = mm["targets"][t]["test"]
@@ -154,11 +157,17 @@ def _marine(mm: dict) -> None:
              "Mean width, constant", "Mean width, adaptive"],
             rows, emphasis_cols=(3, 5))
 
+    worst = min(((r["coverage_adaptive"], r["v"], name)
+                  for t, name in _TARGETS.items()
+                  for r in mm["targets"][t]["test"]["by_speed"]))
     C.section(
         "Coverage by ship speed",
         "Constant-width intervals under-cover at 3 kn, where the plant's "
-        "health is hardest to observe. The adaptive interval widens there and "
-        "keeps the stated level.")
+        "health is hardest to observe; the adaptive interval widens there and "
+        "holds the stated level. It does not hold it at every speed: the "
+        f"lowest is {C.pct(worst[0])} for {worst[2]} at "
+        f"{worst[1]:.0f} kn. The 90% is an average over all test rows, not a "
+        "promise for each speed.")
     st.plotly_chart(_speed_fig(mm), width="stretch", key="t_speed",
                     config=C.CHART_CONFIG)
 
@@ -266,20 +275,37 @@ def _energy(em: dict) -> None:
         st.plotly_chart(_energy_calib_fig(em), width="stretch", key="t_ecalib",
                         config=C.CHART_CONFIG)
 
+    et = C.load_energy_test()
+    bias = et["y"] - et["mid"]  # negative: the forecast was too high
+    a0 = em["alerts"]["risk_watch"]
     C.section(
-        "Is the uncertainty signal informative?",
-        "Flagged hours carry clearly larger forecast errors, so the signal "
-        "marks the difficult hours before the error happens.")
+        "What do the flags mark?",
+        "Flagged hours have larger forecast errors, but mostly in the safe "
+        "direction: the forecast was too high. Under the fixed reserve rule, "
+        "shortfalls are only slightly more common when a flag is up "
+        f"({C.pct(a0['fixed_rule_shortfall_rate_when_flagged'])} of hours, "
+        f"against {C.pct(a0['fixed_rule_shortfall_rate_when_not_flagged'])}). "
+        "So the flags mark uncertain hours; they do not yet predict "
+        "shortfalls. Tuning them against real shortfalls is pilot work.")
     rows = []
     for flag, label in (("risk_watch", "Shortfall risk, watch"),
                         ("risk_confirmed", "Shortfall risk, confirmed"),
                         ("uncertainty_high", "Wide interval")):
         a = em["alerts"][flag]
+        f = et[flag].astype(bool)
         rows.append([label, C.pct(a["share_of_hours"]),
                      _mw(a["mean_abs_error_mw_when_flagged"]),
-                     _mw(a["mean_abs_error_mw_when_not_flagged"])])
+                     _mw(a["mean_abs_error_mw_when_not_flagged"]),
+                     f"{bias[f].mean():+,.0f}",
+                     C.pct(a["fixed_rule_shortfall_rate_when_flagged"]),
+                     C.pct(a["fixed_rule_shortfall_rate_when_not_flagged"])])
     C.table(["Flag", "Share of hours", "Error when flagged, MW",
-             "Error otherwise, MW"], rows, emphasis_cols=(2,))
+             "Error otherwise, MW", "Mean bias when flagged, MW",
+             "Shortfall hours, flagged", "Shortfall hours, otherwise"],
+            rows, emphasis_cols=(4, 5))
+    st.caption("Error is the mean absolute error of the median forecast. Bias "
+               "is actual minus forecast: negative means the forecast was too "
+               "high. Shortfall hours are measured against the fixed reserve rule.")
 
     C.section("Reserve policies, as measured")
     r = em["reserve"]
@@ -295,6 +321,21 @@ def _energy(em: dict) -> None:
     C.table(["Policy", "Mean reserve, MW", "Hours short", "Mean shortfall, MW",
              "99th percentile shortfall, MW", "Largest shortfall, MW"],
             rows, emphasis_rows=(1,))
+    # the source series holds runs where the "actual" load repeats one value
+    run = (et["y"] != et["y"].shift()).cumsum()
+    flat = et.groupby(run)["y"].transform("size") >= 4
+    if flat.any():
+        worst = et.loc[et["shortfall_static"].idxmax()]
+        if flat[et["shortfall_static"].idxmax()]:
+            st.caption(
+                "The largest shortfalls fall on "
+                f"{worst['target_time']:%d %B %Y}, inside {int(flat.sum())} hours "
+                "where the source data repeats one load value, most likely a "
+                "gap in the data rather than a real event. Leaving those hours "
+                "out, the largest shortfall is "
+                f"{_mw(et.loc[~flat, 'shortfall_static'].max())} MW for the fixed "
+                f"rule and {_mw(et.loc[~flat, 'shortfall_dynamic'].max())} MW for "
+                "the dynamic rule.")
     C.note(
         "An honest reading: on this public dataset the dynamic rule keeps the "
         "stated risk level and cuts the 99th-percentile shortfall, but holds "

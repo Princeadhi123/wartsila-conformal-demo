@@ -98,8 +98,8 @@ def show() -> None:
          "of healthy test points raise a confirmed alert, against "
          f"{C.pct(t['naive_false_alarm_rate'])} for a conventional threshold alarm"),
         (C.pct(t["coverage_adaptive"]),
-         "of true values fall inside the stated 90% interval, on operating "
-         "points the model never saw"),
+         "of true values fall inside the stated 90% interval, on held-out "
+         "test points the model was not trained on"),
         (C.pct(em["coverage"]["cqr_aci"]),
          f"coverage of the energy band through {months} months of drift; an "
          f"uncalibrated model band delivered {C.pct(em['coverage']['raw_quantile_regression'], 0)}"),
