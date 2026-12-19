@@ -22,8 +22,12 @@ console's **Settings** menu.
 
 ![Animated preview of the uncertainty-aware demo](deliverables/demo_preview.gif)
 
-- [Watch the full narrated demo (MP4, 1 min 53 s)](deliverables/project_demo_tighter_transitions.mp4)
+- [Watch the full narrated demo (MP4, 2 min 21 s)](deliverables/project_demo_tighter_transitions.mp4)
 - [Live app](https://wartsila-conformal-demo.streamlit.app/)
+
+The video, GIF and poster are rendered from the running app by
+`scripts/video/build.sh`; the narration script is in
+[deliverables/project_demo_polished_script.md](deliverables/project_demo_polished_script.md).
 
 ## Run locally
 

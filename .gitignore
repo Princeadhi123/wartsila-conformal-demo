@@ -10,3 +10,6 @@ __pycache__/
 !.env.example
 .streamlit/secrets.toml
 /nul
+
+# rendered video work files (scripts/video/build.sh)
+build/

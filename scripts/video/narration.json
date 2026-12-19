@@ -1,0 +1,52 @@
+{
+  "voice": "af_heart",
+  "lang": "en-us",
+  "speed": 1.0,
+  "scenes": [
+    {"id": "intro", "title": "When should an operator trust an AI alert?", "sentences": [
+      "An AI prediction is useful only when an operator knows when to trust it.",
+      "This research demo brings uncertainty, evidence, and operational context into one decision console."
+    ]},
+    {"id": "method", "title": "Predict. Calibrate. Explain.", "sentences": [
+      "Machine learning estimates equipment health and future electricity demand.",
+      "Conformal calibration adds prediction intervals.",
+      "The system then turns interval evidence into alerts and retrieves relevant procedures to support the operator."
+    ]},
+    {"id": "watch", "title": "Marine: watch before acting", "sentences": [
+      "In the marine replay, a public gas turbine simulator provides the operating data.",
+      "The blue band shows uncertainty around the health estimate.",
+      "When that band crosses the action threshold, the agent raises a watch alert: gather evidence before committing to maintenance."
+    ]},
+    {"id": "confirmed", "title": "Confirmed means stronger evidence", "sentences": [
+      "A confirmed alert requires the entire interval to pass the threshold.",
+      "This reduces premature escalation, but can delay confirmation.",
+      "The console keeps both watch and confirmed states visible, alongside the conventional point estimate alarms."
+    ]},
+    {"id": "overload", "title": "Same evidence. Less overload.", "sentences": [
+      "Operators do not always have time for a long explanation.",
+      "Simulated alert pressure switches the advisory from a detailed view to a focused set of actions.",
+      "The underlying prediction and alert decision stay the same."
+    ]},
+    {"id": "energy", "title": "Energy: plan with uncertainty", "sentences": [
+      "The energy console forecasts Finnish residual load three hours ahead.",
+      "Calibrated intervals support reserve planning, and rolling coverage charts monitor performance.",
+      "Coverage applies across cases, not to every individual forecast."
+    ]},
+    {"id": "noise", "title": "Messy data: what still holds", "sentences": [
+      "Field data is messier than public benchmarks.",
+      "The noise stress test adds sensor noise, transmitter drift, and frozen grid feeds.",
+      "With recalibration, the marine interval stays close to its stated coverage, even at eight times normal noise.",
+      "Without it, coverage collapses, so coverage is what operators should monitor.",
+      "When grid feeds freeze, adaptive calibration widens the energy band and holds its coverage."
+    ]},
+    {"id": "llm", "title": "Optional LLM. Fixed numerical evidence.", "sentences": [
+      "Optional GPT O S S writes explanations from retrieved knowledge.",
+      "Numerical confidence stays computed by the app.",
+      "Operators can inspect citations, and an offline composer takes over if the language model fails."
+    ]},
+    {"id": "close", "title": "From prediction to an informed decision", "sentences": [
+      "A research demonstration, not a production safety system.",
+      "Public data and synthetic manuals support the next step: human review and validation with real operators."
+    ]}
+  ]
+}

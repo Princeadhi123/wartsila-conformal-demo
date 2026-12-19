@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Demo video stage</title>
+<!-- One 1920 x 1080 video frame. render.js injects the Barlow fonts as data
+     URLs, calls setup(plan) once and render(t) for every frame. -->
+<style>
+  :root {
+    --bg: #0C1722; --surface: #111F2C; --line: #1E2E3D;
+    --ink: #E7EDF3; --ink2: #93A4B5; --ink3: #6B7D8F;
+    --band: #4C9BE8; --watch: #F2A93B; --alarm: #EF5350; --accent: #FF7A1A;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--bg); }
+  body { font-family: 'Barlow', sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+  .layer { position: absolute; inset: 0; will-change: opacity; }
+  #progress { position: absolute; left: 0; top: 0; height: 4px; width: 1920px; background: var(--line); z-index: 5; }
+  #progress > div { height: 100%; width: 0; background: var(--accent); }
+  .head { position: absolute; left: 80px; right: 80px; top: 30px; height: 96px; }
+  .head .title { position: absolute; left: 0; top: 30px; font-family: 'Barlow Semi Condensed'; font-weight: 600;
+    font-size: 46px; line-height: 1.1; letter-spacing: 0.005em; }
+  .head .meta { position: absolute; right: 0; top: 10px; font-size: 20px; color: var(--ink3); font-weight: 500;
+    font-variant-numeric: tabular-nums; }
+  .head .meta b { color: var(--ink2); font-weight: 500; margin-left: 22px; }
+  .pane { position: absolute; overflow: hidden; border-radius: 10px; background: var(--bg);
+    box-shadow: 0 0 0 1px var(--line); }
+  .pane img { position: absolute; left: 0; top: 0; transform-origin: 0 0; image-rendering: auto; }
+  .plabel { position: absolute; font-size: 24px; color: var(--ink2); font-weight: 500; }
+  .plabel b { color: var(--ink); font-weight: 600; font-family: 'Barlow Semi Condensed'; font-size: 28px; margin-right: 10px; }
+  .box { position: absolute; border: 2.5px solid var(--accent); border-radius: 8px; pointer-events: none; }
+  .box .tag { position: absolute; left: -2.5px; bottom: calc(100% + 6px); white-space: nowrap; font-size: 21px;
+    font-weight: 600; padding: 3px 10px 4px; border-radius: 6px; background: var(--bg); color: var(--ink); }
+  .box .tag.below { bottom: auto; top: calc(100% + 6px); }
+  .box .tag.right { left: auto; right: -2.5px; }
+  .side { position: absolute; }
+  .ctx-label { font-size: 22px; color: var(--ink2); font-weight: 500; }
+  .ctx-value { font-family: 'Barlow Semi Condensed'; font-weight: 600; font-size: 44px; margin-top: 2px;
+    font-variant-numeric: tabular-nums; }
+  .notes { margin-top: 40px; display: flex; flex-direction: column; gap: 22px; }
+  .note { display: grid; grid-template-columns: 22px 1fr; align-items: baseline; font-size: 27px; line-height: 1.3; }
+  .note i { width: 12px; height: 12px; display: inline-block; border-radius: 3px; transform: translateY(-2px); }
+  .note i.diamond { transform: translateY(-2px) rotate(45deg); border-radius: 1px; }
+  .note i.ring { background: transparent !important; border: 2.5px solid; transform: translateY(-2px) rotate(45deg); border-radius: 1px; }
+  .note i.tri { width: 0; height: 0; border-radius: 0; background: transparent !important;
+    border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid var(--ink2); }
+  #caption-rule { position: absolute; left: 80px; right: 80px; top: 948px; height: 1px; background: var(--line); }
+  #caption { position: absolute; left: 160px; right: 160px; top: 968px; height: 100px; display: flex;
+    align-items: flex-start; justify-content: center; text-align: center; font-size: 33px; line-height: 1.32;
+    color: var(--ink); font-weight: 400; }
+  .card { position: absolute; inset: 0; }
+  .card .ct { position: absolute; left: 160px; top: 250px; width: 1300px; font-family: 'Barlow Semi Condensed';
+    font-weight: 600; font-size: 92px; line-height: 1.02; letter-spacing: -0.005em; }
+  .card .cl { position: absolute; left: 160px; font-size: 34px; color: var(--ink2); }
+  .card .cl.strong { color: var(--ink); font-weight: 500; font-size: 40px; }
+  .card .items { position: absolute; left: 160px; top: 520px; display: flex; gap: 64px; font-size: 36px; font-weight: 500; }
+  .card .items span { display: inline-flex; align-items: baseline; gap: 14px; }
+  .card .items i { width: 13px; height: 13px; display: inline-block; transform: rotate(45deg); }
+  .card svg { position: absolute; left: 0; top: 0; }
+</style>
+</head>
+<body>
+<div id="progress"><div></div></div>
+<div id="scenes"></div>
+<div id="caption-rule"></div>
+<div id="caption"></div>
+<script>
+const $ = (tag, cls, parent, html) => {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (html != null) el.innerHTML = html;
+  if (parent) parent.appendChild(el);
+  return el;
+};
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const ease = (u) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
+// Opacity of something shown from t0 to t1 with fades of length f.
+const vis = (t, t0, t1, f = 0.3) => Math.min(ease((t - t0) / f + 0.5), ease((t1 - t) / f + 0.5));
+
+let PLAN = null;
+const S = [];
+
+window.setup = async function setup(plan, sceneIds) {
+  PLAN = plan;
+  const root = document.getElementById('scenes');
+  const imgs = [];
+  for (const sc of plan.scenes) {
+    if (sceneIds && !sceneIds.includes(sc.id)) continue;
+    const layer = $('div', 'layer', root);
+    const rec = { sc, layer, panes: [], notes: [], ctx: null, cardEls: [] };
+    if (sc.card) {
+      const card = $('div', 'card', layer);
+      if (sc.card.motif) card.appendChild(motif(sc.card.motif));
+      rec.cardEls.push({ el: $('div', 'ct', card, sc.card.title), t: sc.card.titleAt });
+      for (const l of sc.card.lines || []) {
+        const el = $('div', 'cl' + (l.strong ? ' strong' : ''), card, l.text);
+        el.style.top = l.top + 'px';
+        rec.cardEls.push({ el, t: l.t });
+      }
+      if (sc.card.items) {
+        const box = $('div', 'items', card);
+        box.style.top = sc.card.itemsTop + 'px';
+        for (const it of sc.card.items) {
+          const el = $('span', '', box, `<i style="background:${it.color}"></i>${it.text}`);
+          rec.cardEls.push({ el, t: it.t });
+        }
+      }
+    } else {
+      const head = $('div', 'head', layer);
+      $('div', 'title', head, sc.title);
+      $('div', 'meta', head, `Uncertainty-aware decision agent<b>${sc.index + 1} / ${sc.count}</b>`);
+    }
+    for (const p of sc.panes) {
+      const el = $('div', 'pane', layer);
+      Object.assign(el.style, { left: p.rect[0] + 'px', top: p.rect[1] + 'px', width: p.rect[2] + 'px', height: p.rect[3] + 'px' });
+      const frames = p.frames.map((f) => {
+        const im = $('img', '', el);
+        im.src = f.src;
+        im.style.width = f.w + 'px';
+        im.style.height = f.h + 'px';
+        im.style.visibility = 'hidden';
+        imgs.push(im);
+        return im;
+      });
+      let label = null;
+      if (p.label) {
+        label = $('div', 'plabel', layer, p.label);
+        Object.assign(label.style, { left: p.rect[0] + 'px', top: (p.rect[1] - 44) + 'px' });
+      }
+      const boxes = (p.boxes || []).map((b) => {
+        const be = $('div', 'box', layer);
+        be.style.borderColor = b.color;
+        if (b.label) {
+          const tag = $('div', 'tag' + (b.below ? ' below' : '') + (b.right ? ' right' : ''), be, b.label);
+          tag.style.color = b.tagColor || 'var(--ink)';
+          tag.style.boxShadow = `inset 0 0 0 1.5px ${b.color}`;
+        }
+        return { b, el: be };
+      });
+      rec.panes.push({ p, el, frames, label, boxes, cur: -1 });
+    }
+    if (sc.side) {
+      const side = $('div', 'side', layer);
+      Object.assign(side.style, { left: sc.side.rect[0] + 'px', top: sc.side.rect[1] + 'px', width: sc.side.rect[2] + 'px' });
+      if (sc.side.ctx) {
+        $('div', 'ctx-label', side, sc.side.ctx.label);
+        rec.ctx = { el: $('div', 'ctx-value', side, sc.side.ctx.value || ''), c: sc.side.ctx };
+      }
+      const notes = $('div', 'notes', side);
+      for (const n of sc.side.notes || []) {
+        const mark = n.mark || 'square';
+        const style = mark === 'ring' ? `border-color:${n.color}` : `background:${n.color}`;
+        const el = $('div', 'note', notes, `<i class="${mark}" style="${style}"></i><span>${n.text}</span>`);
+        rec.notes.push({ n, el });
+      }
+      rec.side = side;
+    }
+    S.push(rec);
+  }
+  await Promise.all(imgs.map((im) => im.decode().catch(() => {})));
+  await document.fonts.ready;
+};
+
+function motif(m) {
+  // The kMc band from the overview chart, redrawn as a quiet backdrop.
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('width', 1920); svg.setAttribute('height', 1080);
+  const up = m.band.map((p) => `${p[0]},${p[1]}`);
+  const lo = m.band.slice().reverse().map((p) => `${p[0]},${p[2]}`);
+  const poly = document.createElementNS(ns, 'polygon');
+  poly.setAttribute('points', up.concat(lo).join(' '));
+  poly.setAttribute('fill', 'rgba(76,155,232,0.16)');
+  svg.appendChild(poly);
+  const thr = document.createElementNS(ns, 'line');
+  Object.entries({ x1: m.x0, x2: m.x1, y1: m.thr, y2: m.thr, stroke: '#6B7D8F', 'stroke-width': 1.5, 'stroke-dasharray': '8 7' })
+    .forEach(([k, v]) => thr.setAttribute(k, v));
+  svg.appendChild(thr);
+  for (const mk of m.markers) {
+    const d = document.createElementNS(ns, 'rect');
+    const s = 15;
+    Object.entries({ x: mk.x - s / 2, y: mk.y - s / 2, width: s, height: s, transform: `rotate(45 ${mk.x} ${mk.y})`,
+      fill: mk.fill, stroke: mk.stroke, 'stroke-width': 2.5 }).forEach(([k, v]) => d.setAttribute(k, v));
+    svg.appendChild(d);
+  }
+  svg.style.opacity = m.opacity || 1;
+  return svg;
+}
+
+function cropAt(crops, t) {
+  if (crops.length === 1 || t <= crops[0].t) return crops[0].r;
+  for (let i = 1; i < crops.length; i++) {
+    const a = crops[i - 1], b = crops[i];
+    if (t <= b.t) {
+      const u = ease((t - a.t) / Math.max(1e-6, b.t - a.t));
+      return a.r.map((v, k) => v + (b.r[k] - v) * u);
+    }
+  }
+  return crops[crops.length - 1].r;
+}
+
+window.render = function render(t) {
+  document.querySelector('#progress > div').style.width = (1920 * clamp(t / PLAN.duration, 0, 1)) + 'px';
+  // caption
+  const cap = document.getElementById('caption');
+  const c = PLAN.captions.find((x) => t >= x.start - 0.05 && t < x.until);
+  cap.textContent = c ? c.text : '';
+  cap.style.opacity = c ? vis(t, c.start - 0.05, c.until, 0.16) : 0;
+  for (const r of S) {
+    const sc = r.sc;
+    const first = sc.index === 0, last = sc.index === sc.count - 1;
+    const a = Math.min(first ? 1 : ease((t - sc.start) / 0.45 + 0.5), last ? 1 : ease((sc.end - t) / 0.45 + 0.5));
+    r.layer.style.opacity = a;
+    r.layer.style.display = a <= 0.001 ? 'none' : 'block';
+    if (a <= 0.001) continue;
+    for (const ce of r.cardEls) ce.el.style.opacity = ease((t - ce.t) / 0.5);
+    for (const P of r.panes) {
+      const p = P.p;
+      const pv = vis(t, p.t0, p.t1, 0.4);
+      P.el.style.opacity = pv;
+      if (P.label) P.label.style.opacity = pv;
+      let fi = 0;
+      if (p.flip) {
+        const u = clamp((t - p.flip.t0) / Math.max(1e-6, p.flip.t1 - p.flip.t0), 0, 1);
+        fi = Math.min(P.frames.length - 1, Math.floor(u * P.frames.length));
+      }
+      if (fi !== P.cur) {
+        P.frames.forEach((im, i) => { im.style.visibility = i === fi ? 'visible' : 'hidden'; });
+        P.cur = fi;
+      }
+      const cr = cropAt(p.crops, t);
+      const sc2 = p.rect[2] / cr[2];
+      for (const im of P.frames) im.style.transform = `translate(${-cr[0] * sc2}px, ${-cr[1] * sc2}px) scale(${sc2})`;
+      for (const B of P.boxes) {
+        const b = B.b;
+        const o = Math.min(vis(t, b.t0, b.t1, 0.3), pv);
+        if (o <= 0.001) { B.el.style.display = 'none'; continue; }
+        const pad = b.pad == null ? 6 : b.pad;
+        let x = p.rect[0] + (b.r[0] - cr[0]) * sc2 - pad, y = p.rect[1] + (b.r[1] - cr[1]) * sc2 - pad;
+        let w = b.r[2] * sc2 + 2 * pad, h = b.r[3] * sc2 + 2 * pad;
+        // keep inside the pane
+        const x0 = Math.max(x, p.rect[0] + 2), y0 = Math.max(y, p.rect[1] + 2);
+        const x1 = Math.min(x + w, p.rect[0] + p.rect[2] - 2), y1 = Math.min(y + h, p.rect[1] + p.rect[3] - 2);
+        if (x1 - x0 < 6 || y1 - y0 < 6) { B.el.style.display = 'none'; continue; }
+        Object.assign(B.el.style, { display: 'block', opacity: o, left: x0 + 'px', top: y0 + 'px', width: (x1 - x0) + 'px', height: (y1 - y0) + 'px' });
+      }
+    }
+    if (r.ctx) {
+      const c = r.ctx.c;
+      let v = c.value || '';
+      if (c.values) { const P = r.panes.find((q) => q.p.ctxSource); v = c.values[P ? Math.max(0, P.cur) : 0]; }
+      if (c.after && t >= c.after.t) v = c.after.value;
+      if (r.ctx.el.textContent !== v) r.ctx.el.textContent = v;
+    }
+    if (r.side) r.side.style.opacity = sc.side.t1 != null ? vis(t, sc.side.t0, sc.side.t1, 0.4) : 1;
+    for (const N of r.notes) N.el.style.opacity = ease((t - N.n.t) / 0.4);
+  }
+};
+</script>
+</body>
+</html>
