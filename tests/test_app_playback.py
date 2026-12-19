@@ -102,7 +102,7 @@ def test_marine_step_survives_playback_then_unrelated_rerun():
     at.session_state["m_playing"] = False
     step = at.session_state["m_step"]
     assert step > 380
-    _el(at.sidebar.number_input, "m_fuel_price").set_value(900).run()
+    _el(at.number_input, "m_fuel_price").set_value(900).run()
     assert at.session_state["m_step"] == step
 
 
@@ -165,7 +165,7 @@ def test_energy_step_survives_playback_then_unrelated_rerun():
     at.session_state["e_playing"] = False
     step = at.session_state["e_step"]
     assert step > 0
-    _el(at.sidebar.slider, "e_extra").set_value(3).run()
+    _el(at.slider, "e_extra").set_value(3).run()
     assert at.session_state["e_step"] == step
 
 
@@ -197,7 +197,7 @@ def test_energy_window_shrink_clamps_step():
     df_full = C.load_energy_test()
     tmin = df_full["decision_time"].min().date()
     at.session_state["e_step"] = len(df_full) - 1
-    _el(at.sidebar.date_input, "e_dates").set_value((tmin, tmin)).run()
+    _el(at.date_input, "e_dates").set_value((tmin, tmin)).run()
     start_ts = pd.Timestamp(tmin, tz="UTC")
     end_ts = start_ts + pd.Timedelta(days=1)
     expected = df_full[(df_full["decision_time"] >= start_ts)
@@ -222,13 +222,18 @@ def test_main_fig_alert_markers_and_legend_invariants():
     n_ua = len({(kind_prefix(a), a["state"])
                 for a in ua if a["step"] in xset})
     n_naive = len({kind_prefix(a) for a in naive if a["step"] in xset})
-    nonempty = [t for t in fig.data if t.mode == "markers" and len(t.x) > 0]
+    # legend-only placeholders carry a single None point and are not counted
+    nonempty = [t for t in fig.data if t.mode == "markers"
+                and any(v is not None for v in t.x)]
     assert n_ua + n_naive > 0
     assert len(nonempty) == n_ua + n_naive
     names = {t.name for t in fig.data}
-    assert {"UA watch", "UA confirmed", "conventional alarm",
-            "ground truth (simulator)", "90% conformal band",
-            "ensemble estimate"} <= names
+    assert {"Watch", "Confirmed", "Conventional alarm",
+            "Ground truth (simulator)", "90% interval",
+            "Estimate"} <= names
+    # every marker kind keeps a legend entry, whatever is in view
+    legend = {t.name for t in fig.data if t.showlegend is not False}
+    assert {"Watch", "Confirmed", "Conventional alarm"} <= legend
 
 
 def test_no_static_fragment_decorator_on_live_panels():
@@ -287,7 +292,7 @@ def test_live_figure_layouts_pin_uirevision():
 
 
 def test_feed_column_uses_fixed_height_container():
-    for mod, height in (("page_marine", 760), ("page_energy", 500)):
+    for mod, height in (("page_marine", 760), ("page_energy", 700)):
         hits = [n for n in ast.walk(_tree(mod))
                 if isinstance(n, ast.Call)
                 and _call_name(n) == "container"

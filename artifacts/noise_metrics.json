@@ -1,0 +1,3490 @@
+{
+  "seed": 7,
+  "marine": {
+    "levels": [
+      0.0,
+      0.5,
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      6.0,
+      8.0
+    ],
+    "base_noise_rel": {
+      "GTT": 0.005,
+      "Ts": 0.005,
+      "Tp": 0.005,
+      "GTn": 0.0005,
+      "GGn": 0.0005,
+      "T48": 0.002,
+      "T2": 0.002,
+      "P48": 0.002,
+      "P2": 0.002,
+      "Pexh": 0.002,
+      "TIC": 0.005,
+      "mf": 0.005
+    },
+    "scenarios": {
+      "matched": "Ensemble retrained and conformal layer recalibrated at this noise level.",
+      "recal": "Ensemble trained at 1x; only the conformal layer recalibrated at this noise level.",
+      "stale": "Ensemble and conformal layer from 1x: sensors degraded after deployment, nobody recalibrated."
+    },
+    "thresholds": {
+      "kMc": 0.975,
+      "kMt": 0.985
+    },
+    "bias_levels": [
+      -0.02,
+      -0.01,
+      -0.005,
+      0.005,
+      0.01,
+      0.02
+    ],
+    "voyage_target": "kMc",
+    "targets": {
+      "kMc": {
+        "threshold": 0.975,
+        "test": {
+          "matched": [
+            {
+              "level": 0.0,
+              "q": 1.9564405801278817,
+              "coverage": 0.8878708551483421,
+              "mean_width": 0.0016323235188615563,
+              "rmse": 0.0006457644479174977,
+              "naive_false_alarm_rate": 0.02206531332744925,
+              "ua_false_alarm_rate": 0.00264783759929391,
+              "naive_detection_rate": 0.997411561691113,
+              "ua_confirmed_detection_rate": 0.9741156169111302,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 2.122371517847257,
+              "coverage": 0.881326352530541,
+              "mean_width": 0.0051489704355405265,
+              "rmse": 0.0015552100295903035,
+              "naive_false_alarm_rate": 0.03353927625772286,
+              "ua_false_alarm_rate": 0.0,
+              "naive_detection_rate": 0.9853321829163072,
+              "ua_confirmed_detection_rate": 0.913718723037101,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.887434554973822,
+              "mean_width": 0.00788436694845159,
+              "rmse": 0.002318818410116115,
+              "naive_false_alarm_rate": 0.05030891438658429,
+              "ua_false_alarm_rate": 0.00264783759929391,
+              "naive_detection_rate": 0.9723899913718723,
+              "ua_confirmed_detection_rate": 0.8507333908541846,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 2.13448033888047,
+              "coverage": 0.8782722513089005,
+              "mean_width": 0.012401879832501548,
+              "rmse": 0.0037603255093814764,
+              "naive_false_alarm_rate": 0.06796116504854369,
+              "ua_false_alarm_rate": 0.00441306266548985,
+              "naive_detection_rate": 0.9439171699741156,
+              "ua_confirmed_detection_rate": 0.7635893011216566,
+              "ua_watch_or_confirmed_detection_rate": 0.997411561691113
+            },
+            {
+              "level": 3.0,
+              "q": 2.0823178356846883,
+              "coverage": 0.8922338568935427,
+              "mean_width": 0.016855506522811495,
+              "rmse": 0.005171418942521812,
+              "naive_false_alarm_rate": 0.10767872903795234,
+              "ua_false_alarm_rate": 0.00529567519858782,
+              "naive_detection_rate": 0.9283865401207938,
+              "ua_confirmed_detection_rate": 0.6488352027610008,
+              "ua_watch_or_confirmed_detection_rate": 0.996548748921484
+            },
+            {
+              "level": 4.0,
+              "q": 2.185908130759766,
+              "coverage": 0.900523560209424,
+              "mean_width": 0.02147796278451528,
+              "rmse": 0.006351597245754539,
+              "naive_false_alarm_rate": 0.1323918799646955,
+              "ua_false_alarm_rate": 0.009708737864077669,
+              "naive_detection_rate": 0.899913718723037,
+              "ua_confirmed_detection_rate": 0.5150992234685073,
+              "ua_watch_or_confirmed_detection_rate": 0.997411561691113
+            },
+            {
+              "level": 6.0,
+              "q": 2.1724768802793095,
+              "coverage": 0.900523560209424,
+              "mean_width": 0.028154973350997814,
+              "rmse": 0.008280327831488573,
+              "naive_false_alarm_rate": 0.17740511915269197,
+              "ua_false_alarm_rate": 0.0088261253309797,
+              "naive_detection_rate": 0.8654012079378774,
+              "ua_confirmed_detection_rate": 0.3364969801553063,
+              "ua_watch_or_confirmed_detection_rate": 0.997411561691113
+            },
+            {
+              "level": 8.0,
+              "q": 2.1234079955450214,
+              "coverage": 0.9027050610820244,
+              "mean_width": 0.03321105838548753,
+              "rmse": 0.009660791775525226,
+              "naive_false_alarm_rate": 0.21006178287731686,
+              "ua_false_alarm_rate": 0.00617828773168579,
+              "naive_detection_rate": 0.8300258843830889,
+              "ua_confirmed_detection_rate": 0.21742881794650562,
+              "ua_watch_or_confirmed_detection_rate": 0.998274374460742
+            }
+          ],
+          "recal": [
+            {
+              "level": 0.0,
+              "q": 1.0415274505166356,
+              "coverage": 0.9044502617801047,
+              "mean_width": 0.003719950396006413,
+              "rmse": 0.0011361880594523892,
+              "naive_false_alarm_rate": 0.02912621359223301,
+              "ua_false_alarm_rate": 0.00176522506619594,
+              "naive_detection_rate": 0.9930974978429681,
+              "ua_confirmed_detection_rate": 0.9439171699741156,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 1.410015627648814,
+              "coverage": 0.9018324607329843,
+              "mean_width": 0.005027291361694675,
+              "rmse": 0.001509624700233652,
+              "naive_false_alarm_rate": 0.03089143865842895,
+              "ua_false_alarm_rate": 0.00176522506619594,
+              "naive_detection_rate": 0.9896462467644521,
+              "ua_confirmed_detection_rate": 0.905090595340811,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.887434554973822,
+              "mean_width": 0.00788436694845159,
+              "rmse": 0.002318818410116115,
+              "naive_false_alarm_rate": 0.05030891438658429,
+              "ua_false_alarm_rate": 0.00264783759929391,
+              "naive_detection_rate": 0.9723899913718723,
+              "ua_confirmed_detection_rate": 0.8507333908541846,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 3.662493550727044,
+              "coverage": 0.881762652705061,
+              "mean_width": 0.014149110547897782,
+              "rmse": 0.004139018749587891,
+              "naive_false_alarm_rate": 0.08120035304501325,
+              "ua_false_alarm_rate": 0.00617828773168579,
+              "naive_detection_rate": 0.9421915444348576,
+              "ua_confirmed_detection_rate": 0.719585849870578,
+              "ua_watch_or_confirmed_detection_rate": 0.997411561691113
+            },
+            {
+              "level": 3.0,
+              "q": 4.958231455562738,
+              "coverage": 0.8830715532286213,
+              "mean_width": 0.0202624270173299,
+              "rmse": 0.005888461817562719,
+              "naive_false_alarm_rate": 0.11915269196822595,
+              "ua_false_alarm_rate": 0.0088261253309797,
+              "naive_detection_rate": 0.910267471958585,
+              "ua_confirmed_detection_rate": 0.5849870578084556,
+              "ua_watch_or_confirmed_detection_rate": 0.9956859361518551
+            },
+            {
+              "level": 4.0,
+              "q": 6.010796425028569,
+              "coverage": 0.8787085514834206,
+              "mean_width": 0.0256555608091013,
+              "rmse": 0.007428148119296034,
+              "naive_false_alarm_rate": 0.1624007060900265,
+              "ua_false_alarm_rate": 0.00617828773168579,
+              "naive_detection_rate": 0.8662640207075065,
+              "ua_confirmed_detection_rate": 0.45815358067299394,
+              "ua_watch_or_confirmed_detection_rate": 0.993960310612597
+            },
+            {
+              "level": 6.0,
+              "q": 7.838209718296838,
+              "coverage": 0.8839441535776614,
+              "mean_width": 0.03463548937001093,
+              "rmse": 0.009988120741896691,
+              "naive_false_alarm_rate": 0.22418358340688438,
+              "ua_false_alarm_rate": 0.01059135039717564,
+              "naive_detection_rate": 0.8058671268334772,
+              "ua_confirmed_detection_rate": 0.3114754098360656,
+              "ua_watch_or_confirmed_detection_rate": 0.99137187230371
+            },
+            {
+              "level": 8.0,
+              "q": 9.40742625733424,
+              "coverage": 0.8800174520069808,
+              "mean_width": 0.04232655682427288,
+              "rmse": 0.011975818276513641,
+              "naive_false_alarm_rate": 0.2709620476610768,
+              "ua_false_alarm_rate": 0.01500441306266549,
+              "naive_detection_rate": 0.7540983606557377,
+              "ua_confirmed_detection_rate": 0.20362381363244175,
+              "ua_watch_or_confirmed_detection_rate": 0.9905090595340811
+            }
+          ],
+          "stale": [
+            {
+              "level": 0.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.9856020942408377,
+              "mean_width": 0.007776668090474976,
+              "rmse": 0.0011361880594523892,
+              "naive_false_alarm_rate": 0.02912621359223301,
+              "ua_false_alarm_rate": 0.0,
+              "naive_detection_rate": 0.9930974978429681,
+              "ua_confirmed_detection_rate": 0.8593615185504746,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 2.1773444340768315,
+              "coverage": 0.974694589877836,
+              "mean_width": 0.007763137266159962,
+              "rmse": 0.001509624700233652,
+              "naive_false_alarm_rate": 0.03089143865842895,
+              "ua_false_alarm_rate": 0.0,
+              "naive_detection_rate": 0.9896462467644521,
+              "ua_confirmed_detection_rate": 0.8576358930112166,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.887434554973822,
+              "mean_width": 0.00788436694845159,
+              "rmse": 0.002318818410116115,
+              "naive_false_alarm_rate": 0.05030891438658429,
+              "ua_false_alarm_rate": 0.00264783759929391,
+              "naive_detection_rate": 0.9723899913718723,
+              "ua_confirmed_detection_rate": 0.8507333908541846,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.6906631762652705,
+              "mean_width": 0.008411615384957445,
+              "rmse": 0.004139018749587891,
+              "naive_false_alarm_rate": 0.08120035304501325,
+              "ua_false_alarm_rate": 0.02471315092674316,
+              "naive_detection_rate": 0.9421915444348576,
+              "ua_confirmed_detection_rate": 0.8213977566867989,
+              "ua_watch_or_confirmed_detection_rate": 0.9887834339948232
+            },
+            {
+              "level": 3.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.5663176265270506,
+              "mean_width": 0.008897987736650353,
+              "rmse": 0.005888461817562719,
+              "naive_false_alarm_rate": 0.11915269196822595,
+              "ua_false_alarm_rate": 0.04236540158870256,
+              "naive_detection_rate": 0.910267471958585,
+              "ua_confirmed_detection_rate": 0.7782571182053495,
+              "ua_watch_or_confirmed_detection_rate": 0.9723899913718723
+            },
+            {
+              "level": 4.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.4886561954624782,
+              "mean_width": 0.00929344276212963,
+              "rmse": 0.007428148119296034,
+              "naive_false_alarm_rate": 0.1624007060900265,
+              "ua_false_alarm_rate": 0.06796116504854369,
+              "naive_detection_rate": 0.8662640207075065,
+              "ua_confirmed_detection_rate": 0.7325280414150129,
+              "ua_watch_or_confirmed_detection_rate": 0.9534081104400345
+            },
+            {
+              "level": 6.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.37652705061082026,
+              "mean_width": 0.009621251881699731,
+              "rmse": 0.009988120741896693,
+              "naive_false_alarm_rate": 0.22418358340688438,
+              "ua_false_alarm_rate": 0.11827007943512798,
+              "naive_detection_rate": 0.8058671268334772,
+              "ua_confirmed_detection_rate": 0.6833477135461605,
+              "ua_watch_or_confirmed_detection_rate": 0.903364969801553
+            },
+            {
+              "level": 8.0,
+              "q": 2.1773444340768315,
+              "coverage": 0.31980802792321117,
+              "mean_width": 0.009796461900843252,
+              "rmse": 0.011975818276513641,
+              "naive_false_alarm_rate": 0.2709620476610768,
+              "ua_false_alarm_rate": 0.15180935569285084,
+              "naive_detection_rate": 0.7540983606557377,
+              "ua_confirmed_detection_rate": 0.634167385677308,
+              "ua_watch_or_confirmed_detection_rate": 0.8740293356341674
+            }
+          ]
+        },
+        "voyage": {
+          "matched": [
+            {
+              "level": 0.0,
+              "coverage": 0.8875,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 13
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 17
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.8638888888888889,
+              "naive": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 12
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 45
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8847222222222222,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 19
+              },
+              "ua_watch": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 65
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.9,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 15
+              },
+              "ua_watch": {
+                "n_raises": 5,
+                "n_raises_while_healthy": 4,
+                "hours_alerting_while_healthy": 75
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.8847222222222222,
+              "naive": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 24
+              },
+              "ua_watch": {
+                "n_raises": 8,
+                "n_raises_while_healthy": 7,
+                "hours_alerting_while_healthy": 140
+              },
+              "ua_confirmed": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.9208333333333333,
+              "naive": {
+                "n_raises": 5,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 29
+              },
+              "ua_watch": {
+                "n_raises": 10,
+                "n_raises_while_healthy": 10,
+                "hours_alerting_while_healthy": 230
+              },
+              "ua_confirmed": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.9291666666666667,
+              "naive": {
+                "n_raises": 5,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 23
+              },
+              "ua_watch": {
+                "n_raises": 14,
+                "n_raises_while_healthy": 14,
+                "hours_alerting_while_healthy": 392
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.9138888888888889,
+              "naive": {
+                "n_raises": 8,
+                "n_raises_while_healthy": 4,
+                "hours_alerting_while_healthy": 34
+              },
+              "ua_watch": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 4,
+                "hours_alerting_while_healthy": 505
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            }
+          ],
+          "recal": [
+            {
+              "level": 0.0,
+              "coverage": 0.9680555555555556,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 13
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 40
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.9083333333333333,
+              "naive": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 16
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 59
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8847222222222222,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 19
+              },
+              "ua_watch": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 65
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.8736111111111111,
+              "naive": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 28
+              },
+              "ua_watch": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 4,
+                "hours_alerting_while_healthy": 109
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.8763888888888889,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 37
+              },
+              "ua_watch": {
+                "n_raises": 13,
+                "n_raises_while_healthy": 13,
+                "hours_alerting_while_healthy": 177
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.8652777777777778,
+              "naive": {
+                "n_raises": 5,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 39
+              },
+              "ua_watch": {
+                "n_raises": 13,
+                "n_raises_while_healthy": 13,
+                "hours_alerting_while_healthy": 287
+              },
+              "ua_confirmed": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.8625,
+              "naive": {
+                "n_raises": 8,
+                "n_raises_while_healthy": 5,
+                "hours_alerting_while_healthy": 52
+              },
+              "ua_watch": {
+                "n_raises": 11,
+                "n_raises_while_healthy": 11,
+                "hours_alerting_while_healthy": 460
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 1
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.8694444444444445,
+              "naive": {
+                "n_raises": 14,
+                "n_raises_while_healthy": 10,
+                "hours_alerting_while_healthy": 81
+              },
+              "ua_watch": {
+                "n_raises": 7,
+                "n_raises_while_healthy": 7,
+                "hours_alerting_while_healthy": 515
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            }
+          ],
+          "stale": [
+            {
+              "level": 0.0,
+              "coverage": 1.0,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 13
+              },
+              "ua_watch": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 76
+              },
+              "ua_confirmed": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.9763888888888889,
+              "naive": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 16
+              },
+              "ua_watch": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 75
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8847222222222222,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 19
+              },
+              "ua_watch": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 65
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.6569444444444444,
+              "naive": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 28
+              },
+              "ua_watch": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 65
+              },
+              "ua_confirmed": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 2
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.5236111111111111,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 37
+              },
+              "ua_watch": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 68
+              },
+              "ua_confirmed": {
+                "n_raises": 4,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 17
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.43333333333333335,
+              "naive": {
+                "n_raises": 5,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 39
+              },
+              "ua_watch": {
+                "n_raises": 9,
+                "n_raises_while_healthy": 8,
+                "hours_alerting_while_healthy": 81
+              },
+              "ua_confirmed": {
+                "n_raises": 6,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 21
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.325,
+              "naive": {
+                "n_raises": 8,
+                "n_raises_while_healthy": 5,
+                "hours_alerting_while_healthy": 52
+              },
+              "ua_watch": {
+                "n_raises": 14,
+                "n_raises_while_healthy": 12,
+                "hours_alerting_while_healthy": 121
+              },
+              "ua_confirmed": {
+                "n_raises": 6,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 37
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.2833333333333333,
+              "naive": {
+                "n_raises": 14,
+                "n_raises_while_healthy": 10,
+                "hours_alerting_while_healthy": 81
+              },
+              "ua_watch": {
+                "n_raises": 19,
+                "n_raises_while_healthy": 16,
+                "hours_alerting_while_healthy": 165
+              },
+              "ua_confirmed": {
+                "n_raises": 6,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 41
+              }
+            }
+          ]
+        },
+        "bias": [
+          {
+            "sensor": "GTT",
+            "bias": -0.02,
+            "coverage": 0.8948516579406631,
+            "mean_width": 0.008135858572911997,
+            "rmse": 0.002358313984894488,
+            "naive_false_alarm_rate": 0.06443071491615181,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9758412424503883,
+            "ua_confirmed_detection_rate": 0.8619499568593615,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": -0.01,
+            "coverage": 0.8922338568935427,
+            "mean_width": 0.008071301963740094,
+            "rmse": 0.002335141874246796,
+            "naive_false_alarm_rate": 0.05913503971756399,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9749784296807593,
+            "ua_confirmed_detection_rate": 0.8567730802415876,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": -0.005,
+            "coverage": 0.8891797556719022,
+            "mean_width": 0.007949327143221763,
+            "rmse": 0.0023217733784369893,
+            "naive_false_alarm_rate": 0.0529567519858782,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8567730802415876,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.005,
+            "coverage": 0.8865619546247818,
+            "mean_width": 0.007909899880628488,
+            "rmse": 0.002319113957977963,
+            "naive_false_alarm_rate": 0.04854368932038835,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8498705780845557,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.01,
+            "coverage": 0.8922338568935427,
+            "mean_width": 0.007926371433579821,
+            "rmse": 0.0023247140486930577,
+            "naive_false_alarm_rate": 0.04677846425419241,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9689387402933564,
+            "ua_confirmed_detection_rate": 0.8464193270060397,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.02,
+            "coverage": 0.8891797556719022,
+            "mean_width": 0.00794968093361745,
+            "rmse": 0.0023473656739119494,
+            "naive_false_alarm_rate": 0.0441306266548985,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9646246764452114,
+            "ua_confirmed_detection_rate": 0.8377911993097498,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.02,
+            "coverage": 0.8756544502617801,
+            "mean_width": 0.008253959175131526,
+            "rmse": 0.002502382345702517,
+            "naive_false_alarm_rate": 0.04324801412180053,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9646246764452114,
+            "ua_confirmed_detection_rate": 0.8334771354616048,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.01,
+            "coverage": 0.8773996509598604,
+            "mean_width": 0.00784543895659067,
+            "rmse": 0.002383763916137839,
+            "naive_false_alarm_rate": 0.04677846425419241,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9706643658326143,
+            "ua_confirmed_detection_rate": 0.8464193270060397,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.005,
+            "coverage": 0.8826352530541012,
+            "mean_width": 0.0077728951501457,
+            "rmse": 0.002344720915069758,
+            "naive_false_alarm_rate": 0.04766107678729038,
+            "ua_false_alarm_rate": 0.00353045013239188,
+            "naive_detection_rate": 0.9706643658326143,
+            "ua_confirmed_detection_rate": 0.8524590163934426,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.005,
+            "coverage": 0.893542757417103,
+            "mean_width": 0.008209745375648028,
+            "rmse": 0.0023680940875956593,
+            "naive_false_alarm_rate": 0.05736981465136805,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9715271786022434,
+            "ua_confirmed_detection_rate": 0.8524590163934426,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.01,
+            "coverage": 0.8773996509598604,
+            "mean_width": 0.008398217280655044,
+            "rmse": 0.0024603571537208774,
+            "naive_false_alarm_rate": 0.06707855251544571,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9741156169111302,
+            "ua_confirmed_detection_rate": 0.8550474547023296,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.02,
+            "coverage": 0.868237347294939,
+            "mean_width": 0.008744179097996114,
+            "rmse": 0.002659103052775961,
+            "naive_false_alarm_rate": 0.07413945278022947,
+            "ua_false_alarm_rate": 0.0088261253309797,
+            "naive_detection_rate": 0.9749784296807593,
+            "ua_confirmed_detection_rate": 0.8619499568593615,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.02,
+            "coverage": 0.1143106457242583,
+            "mean_width": 0.01085209033034642,
+            "rmse": 0.01455095738237955,
+            "naive_false_alarm_rate": 0.0,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.30629853321829165,
+            "ua_confirmed_detection_rate": 0.16824849007765316,
+            "ua_watch_or_confirmed_detection_rate": 0.5634167385677308
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.01,
+            "coverage": 0.268760907504363,
+            "mean_width": 0.010014081049461656,
+            "rmse": 0.010388646312578747,
+            "naive_false_alarm_rate": 0.0,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.5496117342536669,
+            "ua_confirmed_detection_rate": 0.3511647972389991,
+            "ua_watch_or_confirmed_detection_rate": 0.7679033649698016
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.005,
+            "coverage": 0.36518324607329844,
+            "mean_width": 0.009059636645044961,
+            "rmse": 0.007195520956223428,
+            "naive_false_alarm_rate": 0.00176522506619594,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.7299396031061259,
+            "ua_confirmed_detection_rate": 0.5504745470232959,
+            "ua_watch_or_confirmed_detection_rate": 0.8843830888697153
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.005,
+            "coverage": 0.32111692844677137,
+            "mean_width": 0.008311591536861932,
+            "rmse": 0.007327186561360454,
+            "naive_false_alarm_rate": 0.31509267431597526,
+            "ua_false_alarm_rate": 0.14474845542806708,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.9870578084555651,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.01,
+            "coverage": 0.2168411867364747,
+            "mean_width": 0.008758454283409425,
+            "rmse": 0.010473595750607924,
+            "naive_false_alarm_rate": 0.47925860547219773,
+            "ua_false_alarm_rate": 0.2780229479258605,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.994823123382226,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.02,
+            "coverage": 0.06457242582897033,
+            "mean_width": 0.009019649766930189,
+            "rmse": 0.014606997105485587,
+            "naive_false_alarm_rate": 0.706972639011474,
+            "ua_false_alarm_rate": 0.499558693733451,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.999137187230371,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.02,
+            "coverage": 0.8756544502617801,
+            "mean_width": 0.007773362815464773,
+            "rmse": 0.002330791659604164,
+            "naive_false_alarm_rate": 0.0529567519858782,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8619499568593615,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.01,
+            "coverage": 0.8787085514834206,
+            "mean_width": 0.007788130502125189,
+            "rmse": 0.002324111829479695,
+            "naive_false_alarm_rate": 0.05119152691968226,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8584987057808455,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.005,
+            "coverage": 0.887434554973822,
+            "mean_width": 0.007869918640749615,
+            "rmse": 0.002320962069326318,
+            "naive_false_alarm_rate": 0.05119152691968226,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8533218291630716,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.005,
+            "coverage": 0.8861256544502618,
+            "mean_width": 0.007898774646167594,
+            "rmse": 0.002319836784419385,
+            "naive_false_alarm_rate": 0.05207413945278023,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8541846419327006,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.01,
+            "coverage": 0.8883071553228621,
+            "mean_width": 0.007904915578588289,
+            "rmse": 0.002323460218613074,
+            "naive_false_alarm_rate": 0.05119152691968226,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8472821397756687,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.02,
+            "coverage": 0.8800174520069808,
+            "mean_width": 0.007914323782947047,
+            "rmse": 0.002326800824037785,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9698015530629853,
+            "ua_confirmed_detection_rate": 0.8455565142364107,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.02,
+            "coverage": 0.8830715532286213,
+            "mean_width": 0.007907768065616692,
+            "rmse": 0.0023330261534292066,
+            "naive_false_alarm_rate": 0.0529567519858782,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8559102674719585,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.01,
+            "coverage": 0.8861256544502618,
+            "mean_width": 0.007891225357993917,
+            "rmse": 0.00232857312439217,
+            "naive_false_alarm_rate": 0.05207413945278023,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8507333908541846,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.005,
+            "coverage": 0.8909249563699826,
+            "mean_width": 0.007904565613674561,
+            "rmse": 0.0023228087630819605,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8490077653149266,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.005,
+            "coverage": 0.8852530541012217,
+            "mean_width": 0.007892236296159066,
+            "rmse": 0.002317219449222017,
+            "naive_false_alarm_rate": 0.0529567519858782,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8515962036238136,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.01,
+            "coverage": 0.8856893542757417,
+            "mean_width": 0.00786204083787393,
+            "rmse": 0.002316194718423333,
+            "naive_false_alarm_rate": 0.05207413945278023,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8515962036238136,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.02,
+            "coverage": 0.8852530541012217,
+            "mean_width": 0.007920678322386335,
+            "rmse": 0.002320751481312296,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9715271786022434,
+            "ua_confirmed_detection_rate": 0.8490077653149266,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.02,
+            "coverage": 0.5074171029668412,
+            "mean_width": 0.009455982334632755,
+            "rmse": 0.005363165326667005,
+            "naive_false_alarm_rate": 0.00088261253309797,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.825711820534944,
+            "ua_confirmed_detection_rate": 0.640207075064711,
+            "ua_watch_or_confirmed_detection_rate": 0.9551337359792925
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.01,
+            "coverage": 0.7181500872600349,
+            "mean_width": 0.0085319679553389,
+            "rmse": 0.0034528213724248657,
+            "naive_false_alarm_rate": 0.009708737864077669,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9068162208800691,
+            "ua_confirmed_detection_rate": 0.7446074201898188,
+            "ua_watch_or_confirmed_detection_rate": 0.9896462467644521
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.005,
+            "coverage": 0.8420593368237347,
+            "mean_width": 0.008126754018878751,
+            "rmse": 0.0026516246400314775,
+            "naive_false_alarm_rate": 0.02471315092674316,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9396031061259706,
+            "ua_confirmed_detection_rate": 0.8041415012942191,
+            "ua_watch_or_confirmed_detection_rate": 0.998274374460742
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.005,
+            "coverage": 0.8198080279232112,
+            "mean_width": 0.007901517168174188,
+            "rmse": 0.0027272039955331773,
+            "naive_false_alarm_rate": 0.08914386584289496,
+            "ua_false_alarm_rate": 0.009708737864077669,
+            "naive_detection_rate": 0.9887834339948232,
+            "ua_confirmed_detection_rate": 0.8930112165660051,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.01,
+            "coverage": 0.7041884816753927,
+            "mean_width": 0.008090580828533079,
+            "rmse": 0.0035704884799697832,
+            "naive_false_alarm_rate": 0.14563106796116504,
+            "ua_false_alarm_rate": 0.03353927625772286,
+            "naive_detection_rate": 0.9930974978429681,
+            "ua_confirmed_detection_rate": 0.9266609145815358,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.02,
+            "coverage": 0.48778359511343805,
+            "mean_width": 0.008933638905189617,
+            "rmse": 0.005536466030926334,
+            "naive_false_alarm_rate": 0.23654015887025595,
+            "ua_false_alarm_rate": 0.09355692850838482,
+            "naive_detection_rate": 0.998274374460742,
+            "ua_confirmed_detection_rate": 0.9456427955133736,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.02,
+            "coverage": 0.14790575916230367,
+            "mean_width": 0.010039832122233364,
+            "rmse": 0.011177031044802012,
+            "naive_false_alarm_rate": 0.0,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.5004314063848145,
+            "ua_confirmed_detection_rate": 0.25798101811906815,
+            "ua_watch_or_confirmed_detection_rate": 0.7333908541846419
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.01,
+            "coverage": 0.3390052356020942,
+            "mean_width": 0.009299435746663885,
+            "rmse": 0.006974625919928066,
+            "naive_false_alarm_rate": 0.0,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.7169974115616912,
+            "ua_confirmed_detection_rate": 0.548748921484038,
+            "ua_watch_or_confirmed_detection_rate": 0.8964624676445211
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.005,
+            "coverage": 0.6308900523560209,
+            "mean_width": 0.00840832787315508,
+            "rmse": 0.004077595406624348,
+            "naive_false_alarm_rate": 0.00088261253309797,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.8636755823986195,
+            "ua_confirmed_detection_rate": 0.7066436583261432,
+            "ua_watch_or_confirmed_detection_rate": 0.9775668679896462
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.005,
+            "coverage": 0.643542757417103,
+            "mean_width": 0.008421296968695258,
+            "rmse": 0.0041418542727186414,
+            "naive_false_alarm_rate": 0.17917034421888792,
+            "ua_false_alarm_rate": 0.04236540158870256,
+            "naive_detection_rate": 0.999137187230371,
+            "ua_confirmed_detection_rate": 0.9482312338222606,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.01,
+            "coverage": 0.3416230366492147,
+            "mean_width": 0.009261008010642528,
+            "rmse": 0.00691497171789897,
+            "naive_false_alarm_rate": 0.3177405119152692,
+            "ua_false_alarm_rate": 0.1262135922330097,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.9844693701466781,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.02,
+            "coverage": 0.1505235602094241,
+            "mean_width": 0.009918960633827271,
+            "rmse": 0.01099214757727237,
+            "naive_false_alarm_rate": 0.5507502206531333,
+            "ua_false_alarm_rate": 0.2992056487202118,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.999137187230371,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.02,
+            "coverage": 0.6422338568935427,
+            "mean_width": 0.008368381139570667,
+            "rmse": 0.004373130014199796,
+            "naive_false_alarm_rate": 0.16681376875551632,
+            "ua_false_alarm_rate": 0.03442188879082083,
+            "naive_detection_rate": 0.997411561691113,
+            "ua_confirmed_detection_rate": 0.9335634167385677,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.01,
+            "coverage": 0.7395287958115183,
+            "mean_width": 0.008245728049133635,
+            "rmse": 0.003669489121952106,
+            "naive_false_alarm_rate": 0.12709620476610767,
+            "ua_false_alarm_rate": 0.02118270079435128,
+            "naive_detection_rate": 0.994823123382226,
+            "ua_confirmed_detection_rate": 0.908541846419327,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.005,
+            "coverage": 0.8381326352530541,
+            "mean_width": 0.008032311975981685,
+            "rmse": 0.002854858628346632,
+            "naive_false_alarm_rate": 0.09532215357458076,
+            "ua_false_alarm_rate": 0.00706090026478376,
+            "naive_detection_rate": 0.9905090595340811,
+            "ua_confirmed_detection_rate": 0.8930112165660051,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.005,
+            "coverage": 0.8385689354275742,
+            "mean_width": 0.008208909237350542,
+            "rmse": 0.002853498207862375,
+            "naive_false_alarm_rate": 0.02030008826125331,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9404659188955996,
+            "ua_confirmed_detection_rate": 0.7851596203623814,
+            "ua_watch_or_confirmed_detection_rate": 0.997411561691113
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.01,
+            "coverage": 0.7334205933682374,
+            "mean_width": 0.008586236028194763,
+            "rmse": 0.003770833093674459,
+            "naive_false_alarm_rate": 0.009708737864077669,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.911130284728214,
+            "ua_confirmed_detection_rate": 0.7437446074201898,
+            "ua_watch_or_confirmed_detection_rate": 0.9922346850733391
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.02,
+            "coverage": 0.6361256544502618,
+            "mean_width": 0.008789974853532998,
+            "rmse": 0.004445637852456596,
+            "naive_false_alarm_rate": 0.00264783759929391,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.8869715271786023,
+            "ua_confirmed_detection_rate": 0.6980155306298533,
+            "ua_watch_or_confirmed_detection_rate": 0.9827437446074202
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.02,
+            "coverage": 0.5052356020942408,
+            "mean_width": 0.009515070470663162,
+            "rmse": 0.005567637451675144,
+            "naive_false_alarm_rate": 0.22330097087378642,
+            "ua_false_alarm_rate": 0.07325684024713151,
+            "naive_detection_rate": 0.998274374460742,
+            "ua_confirmed_detection_rate": 0.9516824849007766,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.01,
+            "coverage": 0.7229493891797557,
+            "mean_width": 0.008400280361339867,
+            "rmse": 0.0036595199305427244,
+            "naive_false_alarm_rate": 0.14827890556045895,
+            "ua_false_alarm_rate": 0.02294792586054722,
+            "naive_detection_rate": 0.994823123382226,
+            "ua_confirmed_detection_rate": 0.9214840379637619,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.005,
+            "coverage": 0.8337696335078534,
+            "mean_width": 0.007953947960284853,
+            "rmse": 0.0027633958491080413,
+            "naive_false_alarm_rate": 0.09443954104148279,
+            "ua_false_alarm_rate": 0.01147396293027361,
+            "naive_detection_rate": 0.9905090595340811,
+            "ua_confirmed_detection_rate": 0.8930112165660051,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.005,
+            "coverage": 0.8438045375218151,
+            "mean_width": 0.0082741244168236,
+            "rmse": 0.0027078183103520356,
+            "naive_false_alarm_rate": 0.02294792586054722,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9387402933563417,
+            "ua_confirmed_detection_rate": 0.7894736842105263,
+            "ua_watch_or_confirmed_detection_rate": 0.9956859361518551
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.01,
+            "coverage": 0.7447643979057592,
+            "mean_width": 0.008872325569540238,
+            "rmse": 0.0035612997740798557,
+            "naive_false_alarm_rate": 0.00617828773168579,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.8964624676445211,
+            "ua_confirmed_detection_rate": 0.7325280414150129,
+            "ua_watch_or_confirmed_detection_rate": 0.9870578084555651
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.02,
+            "coverage": 0.5178883071553229,
+            "mean_width": 0.009905887398589398,
+            "rmse": 0.005451771363529745,
+            "naive_false_alarm_rate": 0.00088261253309797,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.8239861949956859,
+            "ua_confirmed_detection_rate": 0.6298533218291631,
+            "ua_watch_or_confirmed_detection_rate": 0.9654874892148404
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.02,
+            "coverage": 0.7159685863874345,
+            "mean_width": 0.011058963654718689,
+            "rmse": 0.005127450017602602,
+            "naive_false_alarm_rate": 0.08384819064430715,
+            "ua_false_alarm_rate": 0.01235657546337158,
+            "naive_detection_rate": 0.9180327868852459,
+            "ua_confirmed_detection_rate": 0.7187230371009491,
+            "ua_watch_or_confirmed_detection_rate": 0.996548748921484
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.01,
+            "coverage": 0.8712914485165794,
+            "mean_width": 0.009457077901320953,
+            "rmse": 0.0030296414011069914,
+            "naive_false_alarm_rate": 0.07590467784642542,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8265746333045729,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.005,
+            "coverage": 0.8848167539267016,
+            "mean_width": 0.008332537071483202,
+            "rmse": 0.0024783211418072963,
+            "naive_false_alarm_rate": 0.05560458958517211,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9749784296807593,
+            "ua_confirmed_detection_rate": 0.8490077653149266,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.005,
+            "coverage": 0.8507853403141361,
+            "mean_width": 0.007634385992697833,
+            "rmse": 0.002442131973361955,
+            "naive_false_alarm_rate": 0.04501323918799647,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9654874892148404,
+            "ua_confirmed_detection_rate": 0.8472821397756687,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.01,
+            "coverage": 0.7827225130890052,
+            "mean_width": 0.007832736486639014,
+            "rmse": 0.002982550722798375,
+            "naive_false_alarm_rate": 0.04501323918799647,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9542709232096636,
+            "ua_confirmed_detection_rate": 0.8265746333045729,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.02,
+            "coverage": 0.48472949389179754,
+            "mean_width": 0.007802805577503533,
+            "rmse": 0.005222524579794513,
+            "naive_false_alarm_rate": 0.08120035304501325,
+            "ua_false_alarm_rate": 0.02383053839364519,
+            "naive_detection_rate": 0.911130284728214,
+            "ua_confirmed_detection_rate": 0.7877480586712683,
+            "ua_watch_or_confirmed_detection_rate": 0.9784296807592753
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.02,
+            "coverage": 0.8773996509598604,
+            "mean_width": 0.007970481847074936,
+            "rmse": 0.0024548159928210263,
+            "naive_false_alarm_rate": 0.03442188879082083,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9577221742881795,
+            "ua_confirmed_detection_rate": 0.8265746333045729,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.01,
+            "coverage": 0.8865619546247818,
+            "mean_width": 0.00791485918216091,
+            "rmse": 0.0023556884156429973,
+            "naive_false_alarm_rate": 0.04148278905560459,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.9637618636755824,
+            "ua_confirmed_detection_rate": 0.8377911993097498,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.005,
+            "coverage": 0.8904886561954625,
+            "mean_width": 0.007906880056339239,
+            "rmse": 0.0023279519306180097,
+            "naive_false_alarm_rate": 0.04766107678729038,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9698015530629853,
+            "ua_confirmed_detection_rate": 0.8438308886971527,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.005,
+            "coverage": 0.8878708551483421,
+            "mean_width": 0.00788042817113636,
+            "rmse": 0.002332028482546252,
+            "naive_false_alarm_rate": 0.05560458958517211,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9749784296807593,
+            "ua_confirmed_detection_rate": 0.8619499568593615,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.01,
+            "coverage": 0.8830715532286213,
+            "mean_width": 0.007885599509741397,
+            "rmse": 0.0023700720741093913,
+            "naive_false_alarm_rate": 0.06354810238305383,
+            "ua_false_alarm_rate": 0.00441306266548985,
+            "naive_detection_rate": 0.9758412424503883,
+            "ua_confirmed_detection_rate": 0.8679896462467644,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.02,
+            "coverage": 0.8643106457242583,
+            "mean_width": 0.007865568955971212,
+            "rmse": 0.002478777043373122,
+            "naive_false_alarm_rate": 0.0706090026478376,
+            "ua_false_alarm_rate": 0.00617828773168579,
+            "naive_detection_rate": 0.9775668679896462,
+            "ua_confirmed_detection_rate": 0.8740293356341674,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.02,
+            "coverage": 0.8760907504363001,
+            "mean_width": 0.007886877588345505,
+            "rmse": 0.0023518775051174666,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9689387402933564,
+            "ua_confirmed_detection_rate": 0.8464193270060397,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.01,
+            "coverage": 0.8887434554973822,
+            "mean_width": 0.007883182858642123,
+            "rmse": 0.0023281911449071196,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00088261253309797,
+            "naive_detection_rate": 0.9715271786022434,
+            "ua_confirmed_detection_rate": 0.8464193270060397,
+            "ua_watch_or_confirmed_detection_rate": 0.999137187230371
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.005,
+            "coverage": 0.8883071553228621,
+            "mean_width": 0.00787529671786134,
+            "rmse": 0.0023227510935132116,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8533218291630716,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.005,
+            "coverage": 0.8883071553228621,
+            "mean_width": 0.007925485797244858,
+            "rmse": 0.0023241830208237937,
+            "naive_false_alarm_rate": 0.05030891438658429,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8515962036238136,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.01,
+            "coverage": 0.8848167539267016,
+            "mean_width": 0.007945977778852042,
+            "rmse": 0.0023334895149037384,
+            "naive_false_alarm_rate": 0.05119152691968226,
+            "ua_false_alarm_rate": 0.00176522506619594,
+            "naive_detection_rate": 0.9732528041415013,
+            "ua_confirmed_detection_rate": 0.8550474547023296,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.02,
+            "coverage": 0.8869982547993019,
+            "mean_width": 0.008043785551445606,
+            "rmse": 0.002354641415730917,
+            "naive_false_alarm_rate": 0.05648720211827008,
+            "ua_false_alarm_rate": 0.00264783759929391,
+            "naive_detection_rate": 0.9723899913718723,
+            "ua_confirmed_detection_rate": 0.8524590163934426,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          }
+        ]
+      },
+      "kMt": {
+        "threshold": 0.985,
+        "test": {
+          "matched": [
+            {
+              "level": 0.0,
+              "q": 2.013583401256506,
+              "coverage": 0.900523560209424,
+              "mean_width": 0.0011552855015543504,
+              "rmse": 0.0005805683082598157,
+              "naive_false_alarm_rate": 0.035740878629932984,
+              "ua_false_alarm_rate": 0.0022338049143708115,
+              "naive_detection_rate": 0.9978925184404637,
+              "ua_confirmed_detection_rate": 0.9704952581664911,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 2.2857974992732966,
+              "coverage": 0.9044502617801047,
+              "mean_width": 0.0030680883339425998,
+              "rmse": 0.0009567799508106077,
+              "naive_false_alarm_rate": 0.03276247207743857,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.9894625922023182,
+              "ua_confirmed_detection_rate": 0.863013698630137,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.254304142409688,
+              "coverage": 0.8979057591623036,
+              "mean_width": 0.004987991593837915,
+              "rmse": 0.001490877637669817,
+              "naive_false_alarm_rate": 0.04765450483991065,
+              "ua_false_alarm_rate": 0.0014892032762472078,
+              "naive_detection_rate": 0.9610115911485775,
+              "ua_confirmed_detection_rate": 0.7544783983140148,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 2.2185341270180374,
+              "coverage": 0.8883071553228621,
+              "mean_width": 0.008241272120603153,
+              "rmse": 0.002429724245912791,
+              "naive_false_alarm_rate": 0.07520476545048399,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.8998946259220232,
+              "ua_confirmed_detection_rate": 0.559536354056902,
+              "ua_watch_or_confirmed_detection_rate": 0.9957850368809273
+            },
+            {
+              "level": 3.0,
+              "q": 2.2345126650440066,
+              "coverage": 0.8917975567190227,
+              "mean_width": 0.010977191931955139,
+              "rmse": 0.003151223931287033,
+              "naive_false_alarm_rate": 0.10275502606105734,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.8746048472075869,
+              "ua_confirmed_detection_rate": 0.3677555321390938,
+              "ua_watch_or_confirmed_detection_rate": 0.9926238145416227
+            },
+            {
+              "level": 4.0,
+              "q": 2.0915170506086236,
+              "coverage": 0.8708551483420593,
+              "mean_width": 0.012844199595348507,
+              "rmse": 0.0039075727797226135,
+              "naive_false_alarm_rate": 0.11913626209977662,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.8071654373024236,
+              "ua_confirmed_detection_rate": 0.20231822971549,
+              "ua_watch_or_confirmed_detection_rate": 0.9905163329820864
+            },
+            {
+              "level": 6.0,
+              "q": 2.098688300115326,
+              "coverage": 0.8769633507853403,
+              "mean_width": 0.0165036840549943,
+              "rmse": 0.0049440455817608,
+              "naive_false_alarm_rate": 0.1325390915860015,
+              "ua_false_alarm_rate": 0.0022338049143708115,
+              "naive_detection_rate": 0.7049525816649105,
+              "ua_confirmed_detection_rate": 0.0737618545837724,
+              "ua_watch_or_confirmed_detection_rate": 0.9852476290832455
+            },
+            {
+              "level": 8.0,
+              "q": 2.087456073698676,
+              "coverage": 0.8791448516579407,
+              "mean_width": 0.01922053929956664,
+              "rmse": 0.00568944383125478,
+              "naive_false_alarm_rate": 0.1325390915860015,
+              "ua_false_alarm_rate": 0.0,
+              "naive_detection_rate": 0.5763962065331928,
+              "ua_confirmed_detection_rate": 0.02528977871443625,
+              "ua_watch_or_confirmed_detection_rate": 0.9852476290832455
+            }
+          ],
+          "recal": [
+            {
+              "level": 0.0,
+              "q": 1.069597006297309,
+              "coverage": 0.9018324607329843,
+              "mean_width": 0.002292499527769228,
+              "rmse": 0.0009513453559175165,
+              "naive_false_alarm_rate": 0.028294862248696945,
+              "ua_false_alarm_rate": 0.0014892032762472078,
+              "naive_detection_rate": 0.9947312961011591,
+              "ua_confirmed_detection_rate": 0.9199157007376185,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 1.4235854397182655,
+              "coverage": 0.9009598603839442,
+              "mean_width": 0.0030789151197594695,
+              "rmse": 0.0011098522126256596,
+              "naive_false_alarm_rate": 0.034996276991809384,
+              "ua_false_alarm_rate": 0.004467609828741623,
+              "naive_detection_rate": 0.9873551106427819,
+              "ua_confirmed_detection_rate": 0.8587987355110642,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.254304142409688,
+              "coverage": 0.8979057591623036,
+              "mean_width": 0.004987991593837915,
+              "rmse": 0.001490877637669817,
+              "naive_false_alarm_rate": 0.04765450483991065,
+              "ua_false_alarm_rate": 0.0014892032762472078,
+              "naive_detection_rate": 0.9610115911485775,
+              "ua_confirmed_detection_rate": 0.7544783983140148,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 3.7995665336279925,
+              "coverage": 0.8869982547993019,
+              "mean_width": 0.008961522014048776,
+              "rmse": 0.0024683581380899287,
+              "naive_false_alarm_rate": 0.07446016381236038,
+              "ua_false_alarm_rate": 0.004467609828741623,
+              "naive_detection_rate": 0.8893572181243414,
+              "ua_confirmed_detection_rate": 0.5405690200210748,
+              "ua_watch_or_confirmed_detection_rate": 0.9915700737618546
+            },
+            {
+              "level": 3.0,
+              "q": 5.149293489315435,
+              "coverage": 0.8931064572425829,
+              "mean_width": 0.012875476634917525,
+              "rmse": 0.0034600366436174403,
+              "naive_false_alarm_rate": 0.10275502606105734,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.839831401475237,
+              "ua_confirmed_detection_rate": 0.34562697576396206,
+              "ua_watch_or_confirmed_detection_rate": 0.9915700737618546
+            },
+            {
+              "level": 4.0,
+              "q": 6.346900222719554,
+              "coverage": 0.8891797556719022,
+              "mean_width": 0.01646365194097053,
+              "rmse": 0.004369934109884665,
+              "naive_false_alarm_rate": 0.12658227848101267,
+              "ua_false_alarm_rate": 0.0052122114668652275,
+              "naive_detection_rate": 0.7808219178082192,
+              "ua_confirmed_detection_rate": 0.21285563751317177,
+              "ua_watch_or_confirmed_detection_rate": 0.9863013698630136
+            },
+            {
+              "level": 6.0,
+              "q": 8.255036654455505,
+              "coverage": 0.8900523560209425,
+              "mean_width": 0.02243677648820572,
+              "rmse": 0.0059068647628151396,
+              "naive_false_alarm_rate": 0.17870439314966494,
+              "ua_false_alarm_rate": 0.008190618019359643,
+              "naive_detection_rate": 0.6954689146469969,
+              "ua_confirmed_detection_rate": 0.10010537407797682,
+              "ua_watch_or_confirmed_detection_rate": 0.9778714436248683
+            },
+            {
+              "level": 8.0,
+              "q": 9.557290936972446,
+              "coverage": 0.8795811518324608,
+              "mean_width": 0.02670666512596417,
+              "rmse": 0.007130548725731618,
+              "naive_false_alarm_rate": 0.22561429635145197,
+              "ua_false_alarm_rate": 0.011913626209977662,
+              "naive_detection_rate": 0.6417281348788199,
+              "ua_confirmed_detection_rate": 0.0642781875658588,
+              "ua_watch_or_confirmed_detection_rate": 0.9726027397260274
+            }
+          ],
+          "stale": [
+            {
+              "level": 0.0,
+              "q": 2.254304142409688,
+              "coverage": 0.9873472949389179,
+              "mean_width": 0.00483171806904433,
+              "rmse": 0.0009513453559175166,
+              "naive_false_alarm_rate": 0.028294862248696945,
+              "ua_false_alarm_rate": 0.0,
+              "naive_detection_rate": 0.9947312961011591,
+              "ua_confirmed_detection_rate": 0.7766069546891464,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 0.5,
+              "q": 2.254304142409688,
+              "coverage": 0.9825479930191972,
+              "mean_width": 0.004875584503010377,
+              "rmse": 0.0011098522126256598,
+              "naive_false_alarm_rate": 0.034996276991809384,
+              "ua_false_alarm_rate": 0.0007446016381236039,
+              "naive_detection_rate": 0.9873551106427819,
+              "ua_confirmed_detection_rate": 0.7639620653319283,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 1.0,
+              "q": 2.254304142409688,
+              "coverage": 0.8979057591623036,
+              "mean_width": 0.004987991593837915,
+              "rmse": 0.001490877637669817,
+              "naive_false_alarm_rate": 0.04765450483991065,
+              "ua_false_alarm_rate": 0.0014892032762472078,
+              "naive_detection_rate": 0.9610115911485775,
+              "ua_confirmed_detection_rate": 0.7544783983140148,
+              "ua_watch_or_confirmed_detection_rate": 1.0
+            },
+            {
+              "level": 2.0,
+              "q": 2.254304142409688,
+              "coverage": 0.694153577661431,
+              "mean_width": 0.0053169212908284105,
+              "rmse": 0.0024683581380899287,
+              "naive_false_alarm_rate": 0.07446016381236038,
+              "ua_false_alarm_rate": 0.014892032762472078,
+              "naive_detection_rate": 0.8893572181243414,
+              "ua_confirmed_detection_rate": 0.6996838777660696,
+              "ua_watch_or_confirmed_detection_rate": 0.9810326659641728
+            },
+            {
+              "level": 3.0,
+              "q": 2.254304142409688,
+              "coverage": 0.568935427574171,
+              "mean_width": 0.0056367422781047295,
+              "rmse": 0.0034600366436174403,
+              "naive_false_alarm_rate": 0.10275502606105734,
+              "ua_false_alarm_rate": 0.0387192851824274,
+              "naive_detection_rate": 0.839831401475237,
+              "ua_confirmed_detection_rate": 0.6269757639620653,
+              "ua_watch_or_confirmed_detection_rate": 0.9452054794520548
+            },
+            {
+              "level": 4.0,
+              "q": 2.254304142409688,
+              "coverage": 0.4851657940663176,
+              "mean_width": 0.005847591338661115,
+              "rmse": 0.004369934109884665,
+              "naive_false_alarm_rate": 0.12658227848101267,
+              "ua_false_alarm_rate": 0.055100521221146684,
+              "naive_detection_rate": 0.7808219178082192,
+              "ua_confirmed_detection_rate": 0.5563751317175974,
+              "ua_watch_or_confirmed_detection_rate": 0.9051633298208641
+            },
+            {
+              "level": 6.0,
+              "q": 2.254304142409688,
+              "coverage": 0.3970331588132635,
+              "mean_width": 0.00612708583824194,
+              "rmse": 0.0059068647628151396,
+              "naive_false_alarm_rate": 0.17870439314966494,
+              "ua_false_alarm_rate": 0.09084139985107967,
+              "naive_detection_rate": 0.6954689146469969,
+              "ua_confirmed_detection_rate": 0.49631190727081137,
+              "ua_watch_or_confirmed_detection_rate": 0.8335089567966281
+            },
+            {
+              "level": 8.0,
+              "q": 2.254304142409688,
+              "coverage": 0.3390052356020942,
+              "mean_width": 0.006299373558934588,
+              "rmse": 0.007130548725731618,
+              "naive_false_alarm_rate": 0.22561429635145197,
+              "ua_false_alarm_rate": 0.13104988830975428,
+              "naive_detection_rate": 0.6417281348788199,
+              "ua_confirmed_detection_rate": 0.4594309799789252,
+              "ua_watch_or_confirmed_detection_rate": 0.7818756585879874
+            }
+          ]
+        },
+        "voyage": {
+          "matched": [
+            {
+              "level": 0.0,
+              "coverage": 0.8305555555555556,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.8638888888888889,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8680555555555556,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.8819444444444444,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 8,
+                "n_raises_while_healthy": 8,
+                "hours_alerting_while_healthy": 50
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.9027777777777778,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 12,
+                "n_raises_while_healthy": 12,
+                "hours_alerting_while_healthy": 177
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.8847222222222222,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 13,
+                "n_raises_while_healthy": 13,
+                "hours_alerting_while_healthy": 266
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.9111111111111111,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_watch": {
+                "n_raises": 9,
+                "n_raises_while_healthy": 9,
+                "hours_alerting_while_healthy": 590
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.9208333333333333,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_watch": {
+                "n_raises": 6,
+                "n_raises_while_healthy": 6,
+                "hours_alerting_while_healthy": 662
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            }
+          ],
+          "recal": [
+            {
+              "level": 0.0,
+              "coverage": 0.9430555555555555,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.8777777777777778,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8680555555555556,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.8763888888888889,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 7,
+                "n_raises_while_healthy": 7,
+                "hours_alerting_while_healthy": 60
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.8777777777777778,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 11,
+                "n_raises_while_healthy": 11,
+                "hours_alerting_while_healthy": 185
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.8888888888888888,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_watch": {
+                "n_raises": 18,
+                "n_raises_while_healthy": 18,
+                "hours_alerting_while_healthy": 330
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.8791666666666667,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 10
+              },
+              "ua_watch": {
+                "n_raises": 16,
+                "n_raises_while_healthy": 16,
+                "hours_alerting_while_healthy": 550
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.8805555555555555,
+              "naive": {
+                "n_raises": 9,
+                "n_raises_while_healthy": 9,
+                "hours_alerting_while_healthy": 38
+              },
+              "ua_watch": {
+                "n_raises": 10,
+                "n_raises_while_healthy": 10,
+                "hours_alerting_while_healthy": 646
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            }
+          ],
+          "stale": [
+            {
+              "level": 0.0,
+              "coverage": 0.9638888888888889,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 0.5,
+              "coverage": 0.9638888888888889,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 1.0,
+              "coverage": 0.8680555555555556,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 2.0,
+              "coverage": 0.6236111111111111,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 9
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 3.0,
+              "coverage": 0.5277777777777778,
+              "naive": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              },
+              "ua_watch": {
+                "n_raises": 2,
+                "n_raises_while_healthy": 2,
+                "hours_alerting_while_healthy": 8
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 4.0,
+              "coverage": 0.4583333333333333,
+              "naive": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              },
+              "ua_watch": {
+                "n_raises": 6,
+                "n_raises_while_healthy": 6,
+                "hours_alerting_while_healthy": 24
+              },
+              "ua_confirmed": {
+                "n_raises": 0,
+                "n_raises_while_healthy": 0,
+                "hours_alerting_while_healthy": 0
+              }
+            },
+            {
+              "level": 6.0,
+              "coverage": 0.37222222222222223,
+              "naive": {
+                "n_raises": 3,
+                "n_raises_while_healthy": 3,
+                "hours_alerting_while_healthy": 10
+              },
+              "ua_watch": {
+                "n_raises": 14,
+                "n_raises_while_healthy": 14,
+                "hours_alerting_while_healthy": 99
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              }
+            },
+            {
+              "level": 8.0,
+              "coverage": 0.33611111111111114,
+              "naive": {
+                "n_raises": 9,
+                "n_raises_while_healthy": 9,
+                "hours_alerting_while_healthy": 38
+              },
+              "ua_watch": {
+                "n_raises": 15,
+                "n_raises_while_healthy": 15,
+                "hours_alerting_while_healthy": 134
+              },
+              "ua_confirmed": {
+                "n_raises": 1,
+                "n_raises_while_healthy": 1,
+                "hours_alerting_while_healthy": 3
+              }
+            }
+          ]
+        },
+        "bias": [
+          {
+            "sensor": "GTT",
+            "bias": -0.02,
+            "coverage": 0.8830715532286213,
+            "mean_width": 0.005283055141277963,
+            "rmse": 0.001625630273112169,
+            "naive_false_alarm_rate": 0.08413998510796723,
+            "ua_false_alarm_rate": 0.005956813104988831,
+            "naive_detection_rate": 0.9799789251844047,
+            "ua_confirmed_detection_rate": 0.7871443624868283,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": -0.01,
+            "coverage": 0.9009598603839442,
+            "mean_width": 0.005166701532810596,
+            "rmse": 0.0015243346790282538,
+            "naive_false_alarm_rate": 0.06626954579300075,
+            "ua_false_alarm_rate": 0.0037230081906180195,
+            "naive_detection_rate": 0.9715489989462592,
+            "ua_confirmed_detection_rate": 0.7734457323498419,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": -0.005,
+            "coverage": 0.9022687609075044,
+            "mean_width": 0.005064927899953418,
+            "rmse": 0.0014946988636629875,
+            "naive_false_alarm_rate": 0.055100521221146684,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7660695468914647,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.005,
+            "coverage": 0.8931064572425829,
+            "mean_width": 0.004988710290874668,
+            "rmse": 0.0015163472126213553,
+            "naive_false_alarm_rate": 0.040208488458674606,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9536354056902002,
+            "ua_confirmed_detection_rate": 0.7418335089567967,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.01,
+            "coverage": 0.8804537521815009,
+            "mean_width": 0.005016156997191302,
+            "rmse": 0.0015655696646146523,
+            "naive_false_alarm_rate": 0.03201787043931496,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9473129610115911,
+            "ua_confirmed_detection_rate": 0.7207586933614331,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "GTT",
+            "bias": 0.02,
+            "coverage": 0.8568935427574171,
+            "mean_width": 0.0051652952270556645,
+            "rmse": 0.001701770657290405,
+            "naive_false_alarm_rate": 0.027550260610573342,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9230769230769231,
+            "ua_confirmed_detection_rate": 0.684931506849315,
+            "ua_watch_or_confirmed_detection_rate": 0.9968387776606955
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.02,
+            "coverage": 0.8416230366492147,
+            "mean_width": 0.005689993582030645,
+            "rmse": 0.001934698240455364,
+            "naive_false_alarm_rate": 0.09009679821295608,
+            "ua_false_alarm_rate": 0.00967982129560685,
+            "naive_detection_rate": 0.9578503688092729,
+            "ua_confirmed_detection_rate": 0.7692307692307693,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.01,
+            "coverage": 0.8869982547993019,
+            "mean_width": 0.005299938316928001,
+            "rmse": 0.0016296090012570938,
+            "naive_false_alarm_rate": 0.06775874906924795,
+            "ua_false_alarm_rate": 0.005956813104988831,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7555321390937829,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": -0.005,
+            "coverage": 0.9031413612565445,
+            "mean_width": 0.005116928008052285,
+            "rmse": 0.0015327413619223153,
+            "naive_false_alarm_rate": 0.058078927773641105,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7608008429926238,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.005,
+            "coverage": 0.8856893542757417,
+            "mean_width": 0.0051339889166360985,
+            "rmse": 0.0015936089888242391,
+            "naive_false_alarm_rate": 0.03723008190618019,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9525816649104321,
+            "ua_confirmed_detection_rate": 0.7186512118018967,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.01,
+            "coverage": 0.8664921465968587,
+            "mean_width": 0.0053291045470341865,
+            "rmse": 0.001732089722196054,
+            "naive_false_alarm_rate": 0.03276247207743857,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9420442571127503,
+            "ua_confirmed_detection_rate": 0.6933614330874605,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "GTn",
+            "bias": 0.02,
+            "coverage": 0.819371727748691,
+            "mean_width": 0.005761005907452181,
+            "rmse": 0.0021102910660890156,
+            "naive_false_alarm_rate": 0.03201787043931496,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.898840885142255,
+            "ua_confirmed_detection_rate": 0.6174920969441517,
+            "ua_watch_or_confirmed_detection_rate": 0.9926238145416227
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.02,
+            "coverage": 0.19982547993019198,
+            "mean_width": 0.007734915553927733,
+            "rmse": 0.007712383572395419,
+            "naive_false_alarm_rate": 0.5837676842889055,
+            "ua_false_alarm_rate": 0.2889054355919583,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.9631190727081138,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.01,
+            "coverage": 0.39790575916230364,
+            "mean_width": 0.006800987462631951,
+            "rmse": 0.005082740289107672,
+            "naive_false_alarm_rate": 0.3603871928518243,
+            "ua_false_alarm_rate": 0.12732688011913626,
+            "naive_detection_rate": 1.0,
+            "ua_confirmed_detection_rate": 0.8935721812434141,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": -0.005,
+            "coverage": 0.518760907504363,
+            "mean_width": 0.005638950594515531,
+            "rmse": 0.003353671544098576,
+            "naive_false_alarm_rate": 0.2122114668652271,
+            "ua_false_alarm_rate": 0.06552494415487714,
+            "naive_detection_rate": 0.9968387776606955,
+            "ua_confirmed_detection_rate": 0.8682824025289779,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.005,
+            "coverage": 0.4467713787085515,
+            "mean_width": 0.005478971533896535,
+            "rmse": 0.003804143924613159,
+            "naive_false_alarm_rate": 0.0029784065524944155,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.6343519494204426,
+            "ua_confirmed_detection_rate": 0.3361433087460485,
+            "ua_watch_or_confirmed_detection_rate": 0.8693361433087461
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.01,
+            "coverage": 0.29232111692844676,
+            "mean_width": 0.006001137448824642,
+            "rmse": 0.0057794381791106625,
+            "naive_false_alarm_rate": 0.0007446016381236039,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.40147523709167543,
+            "ua_confirmed_detection_rate": 0.11169652265542676,
+            "ua_watch_or_confirmed_detection_rate": 0.6828240252897787
+          },
+          {
+            "sensor": "GGn",
+            "bias": 0.02,
+            "coverage": 0.0881326352530541,
+            "mean_width": 0.006095178729994211,
+            "rmse": 0.00878385635062506,
+            "naive_false_alarm_rate": 0.0,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.14120126448893572,
+            "ua_confirmed_detection_rate": 0.01791359325605901,
+            "ua_watch_or_confirmed_detection_rate": 0.3561643835616438
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.02,
+            "coverage": 0.900087260034904,
+            "mean_width": 0.005048990230239686,
+            "rmse": 0.0015076536781289116,
+            "naive_false_alarm_rate": 0.055100521221146684,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9631190727081138,
+            "ua_confirmed_detection_rate": 0.7534246575342466,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.01,
+            "coverage": 0.9027050610820244,
+            "mean_width": 0.005033656839222199,
+            "rmse": 0.0014917852518015785,
+            "naive_false_alarm_rate": 0.05212211466865227,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9620653319283456,
+            "ua_confirmed_detection_rate": 0.7534246575342466,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": -0.005,
+            "coverage": 0.900523560209424,
+            "mean_width": 0.005031311919074125,
+            "rmse": 0.0014882591767082707,
+            "naive_false_alarm_rate": 0.05137751303052867,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9610115911485775,
+            "ua_confirmed_detection_rate": 0.7523709167544784,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.005,
+            "coverage": 0.8926701570680629,
+            "mean_width": 0.004905316539279566,
+            "rmse": 0.001496926962024615,
+            "naive_false_alarm_rate": 0.04690990320178704,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9620653319283456,
+            "ua_confirmed_detection_rate": 0.7586933614330874,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.01,
+            "coverage": 0.8843804537521816,
+            "mean_width": 0.004854335285860992,
+            "rmse": 0.0015049214563988367,
+            "naive_false_alarm_rate": 0.04616530156366344,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.9610115911485775,
+            "ua_confirmed_detection_rate": 0.7576396206533192,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Ts",
+            "bias": 0.02,
+            "coverage": 0.8787085514834206,
+            "mean_width": 0.004874039503457194,
+            "rmse": 0.0015269380098286984,
+            "naive_false_alarm_rate": 0.04169769173492182,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.9610115911485775,
+            "ua_confirmed_detection_rate": 0.7502634351949421,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.02,
+            "coverage": 0.9114310645724258,
+            "mean_width": 0.005165683952250832,
+            "rmse": 0.0015166773952640618,
+            "naive_false_alarm_rate": 0.058078927773641105,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7576396206533192,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.01,
+            "coverage": 0.9096858638743456,
+            "mean_width": 0.005113280717168569,
+            "rmse": 0.001490424283031785,
+            "naive_false_alarm_rate": 0.05361131794489948,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7492096944151738,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": -0.005,
+            "coverage": 0.9044502617801047,
+            "mean_width": 0.005059341054919944,
+            "rmse": 0.0014901169201985733,
+            "naive_false_alarm_rate": 0.049143708116157855,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9631190727081138,
+            "ua_confirmed_detection_rate": 0.7513171759747103,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.005,
+            "coverage": 0.893979057591623,
+            "mean_width": 0.004966235622827979,
+            "rmse": 0.0015009154113695686,
+            "naive_false_alarm_rate": 0.045420699925539834,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9610115911485775,
+            "ua_confirmed_detection_rate": 0.7481559536354057,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.01,
+            "coverage": 0.8952879581151832,
+            "mean_width": 0.004970537233816949,
+            "rmse": 0.00151670277338363,
+            "naive_false_alarm_rate": 0.040208488458674606,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9599578503688093,
+            "ua_confirmed_detection_rate": 0.7418335089567967,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Tp",
+            "bias": 0.02,
+            "coverage": 0.8839441535776614,
+            "mean_width": 0.004987293965557175,
+            "rmse": 0.0015575008438061559,
+            "naive_false_alarm_rate": 0.0379746835443038,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9536354056902002,
+            "ua_confirmed_detection_rate": 0.7239199157007377,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.02,
+            "coverage": 0.5423211169284468,
+            "mean_width": 0.005976355426634788,
+            "rmse": 0.0030610271181540703,
+            "naive_false_alarm_rate": 0.0052122114668652275,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.7555321390937829,
+            "ua_confirmed_detection_rate": 0.4362486828240253,
+            "ua_watch_or_confirmed_detection_rate": 0.9525816649104321
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.01,
+            "coverage": 0.7303664921465969,
+            "mean_width": 0.005250563066163727,
+            "rmse": 0.002074980974423113,
+            "naive_false_alarm_rate": 0.012658227848101266,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.8703898840885143,
+            "ua_confirmed_detection_rate": 0.6164383561643836,
+            "ua_watch_or_confirmed_detection_rate": 0.9831401475237092
+          },
+          {
+            "sensor": "T48",
+            "bias": -0.005,
+            "coverage": 0.8429319371727748,
+            "mean_width": 0.005049144678957644,
+            "rmse": 0.001682418671079216,
+            "naive_false_alarm_rate": 0.027550260610573342,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9251844046364595,
+            "ua_confirmed_detection_rate": 0.6817702845100105,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.005,
+            "coverage": 0.8660558464223386,
+            "mean_width": 0.005048295192996002,
+            "rmse": 0.0015977941332835385,
+            "naive_false_alarm_rate": 0.08488458674609084,
+            "ua_false_alarm_rate": 0.011169024571854059,
+            "naive_detection_rate": 0.982086406743941,
+            "ua_confirmed_detection_rate": 0.7987355110642782,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.01,
+            "coverage": 0.7600349040139616,
+            "mean_width": 0.005195063064678542,
+            "rmse": 0.0019474249031023654,
+            "naive_false_alarm_rate": 0.12062546537602382,
+            "ua_false_alarm_rate": 0.022338049143708117,
+            "naive_detection_rate": 0.9894625922023182,
+            "ua_confirmed_detection_rate": 0.8429926238145417,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T48",
+            "bias": 0.02,
+            "coverage": 0.574607329842932,
+            "mean_width": 0.005874955835193093,
+            "rmse": 0.002897179340168842,
+            "naive_false_alarm_rate": 0.20104244229337304,
+            "ua_false_alarm_rate": 0.045420699925539834,
+            "naive_detection_rate": 0.9926238145416227,
+            "ua_confirmed_detection_rate": 0.8893572181243414,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.02,
+            "coverage": 0.6705933682373473,
+            "mean_width": 0.006257730524421794,
+            "rmse": 0.004311735809312765,
+            "naive_false_alarm_rate": 0.0759493670886076,
+            "ua_false_alarm_rate": 0.007446016381236039,
+            "naive_detection_rate": 0.7249736564805058,
+            "ua_confirmed_detection_rate": 0.6059009483667018,
+            "ua_watch_or_confirmed_detection_rate": 0.8703898840885143
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.01,
+            "coverage": 0.806282722513089,
+            "mean_width": 0.005718620011149943,
+            "rmse": 0.002622098499991326,
+            "naive_false_alarm_rate": 0.058823529411764705,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.8419388830347735,
+            "ua_confirmed_detection_rate": 0.6480505795574288,
+            "ua_watch_or_confirmed_detection_rate": 0.9694415173867229
+          },
+          {
+            "sensor": "T2",
+            "bias": -0.005,
+            "coverage": 0.8734729493891797,
+            "mean_width": 0.005267842013004622,
+            "rmse": 0.0018407625922343095,
+            "naive_false_alarm_rate": 0.04616530156366344,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.916754478398314,
+            "ua_confirmed_detection_rate": 0.7007376185458377,
+            "ua_watch_or_confirmed_detection_rate": 0.9947312961011591
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.005,
+            "coverage": 0.8787085514834206,
+            "mean_width": 0.005334126518949756,
+            "rmse": 0.0018929228697923226,
+            "naive_false_alarm_rate": 0.0781831720029784,
+            "ua_false_alarm_rate": 0.006701414743112435,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7650158061116965,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.01,
+            "coverage": 0.8272251308900523,
+            "mean_width": 0.00581504747519685,
+            "rmse": 0.0026102729172276583,
+            "naive_false_alarm_rate": 0.10126582278481013,
+            "ua_false_alarm_rate": 0.011169024571854059,
+            "naive_detection_rate": 0.9536354056902002,
+            "ua_confirmed_detection_rate": 0.7629083245521602,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "T2",
+            "bias": 0.02,
+            "coverage": 0.6745200698080279,
+            "mean_width": 0.006305268148916279,
+            "rmse": 0.003888834697986677,
+            "naive_false_alarm_rate": 0.1526433358153388,
+            "ua_false_alarm_rate": 0.04690990320178704,
+            "naive_detection_rate": 0.916754478398314,
+            "ua_confirmed_detection_rate": 0.7197049525816649,
+            "ua_watch_or_confirmed_detection_rate": 0.9936775553213909
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.02,
+            "coverage": 0.8634380453752182,
+            "mean_width": 0.004880230535538731,
+            "rmse": 0.001703840900521602,
+            "naive_false_alarm_rate": 0.06478034251675353,
+            "ua_false_alarm_rate": 0.004467609828741623,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7692307692307693,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.01,
+            "coverage": 0.8730366492146597,
+            "mean_width": 0.004859985074346591,
+            "rmse": 0.0015774882335196027,
+            "naive_false_alarm_rate": 0.05212211466865227,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7544783983140148,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "P48",
+            "bias": -0.005,
+            "coverage": 0.8848167539267016,
+            "mean_width": 0.004874822806110955,
+            "rmse": 0.0015243079116161345,
+            "naive_false_alarm_rate": 0.04839910647803425,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9631190727081138,
+            "ua_confirmed_detection_rate": 0.7492096944151738,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.005,
+            "coverage": 0.9031413612565445,
+            "mean_width": 0.005103636162773822,
+            "rmse": 0.0015062392310605543,
+            "naive_false_alarm_rate": 0.04839910647803425,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9631190727081138,
+            "ua_confirmed_detection_rate": 0.7502634351949421,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.01,
+            "coverage": 0.9079406631762653,
+            "mean_width": 0.00515570199548699,
+            "rmse": 0.0015514535101999413,
+            "naive_false_alarm_rate": 0.04765450483991065,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.9546891464699684,
+            "ua_confirmed_detection_rate": 0.7355110642781876,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P48",
+            "bias": 0.02,
+            "coverage": 0.8913612565445026,
+            "mean_width": 0.0052004651382172255,
+            "rmse": 0.0016616840385484538,
+            "naive_false_alarm_rate": 0.044676098287416234,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.934668071654373,
+            "ua_confirmed_detection_rate": 0.7270811380400422,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.02,
+            "coverage": 0.23211169284467714,
+            "mean_width": 0.005671375283956766,
+            "rmse": 0.007096231982495298,
+            "naive_false_alarm_rate": 0.0014892032762472078,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.19388830347734456,
+            "ua_confirmed_detection_rate": 0.06006322444678609,
+            "ua_watch_or_confirmed_detection_rate": 0.422550052687039
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.01,
+            "coverage": 0.2975567190226876,
+            "mean_width": 0.005186438501768081,
+            "rmse": 0.004314898936784767,
+            "naive_false_alarm_rate": 0.0037230081906180195,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.5932560590094836,
+            "ua_confirmed_detection_rate": 0.3119072708113804,
+            "ua_watch_or_confirmed_detection_rate": 0.8166491043203372
+          },
+          {
+            "sensor": "P2",
+            "bias": -0.005,
+            "coverage": 0.5287958115183246,
+            "mean_width": 0.005027154726739392,
+            "rmse": 0.0026325544041215245,
+            "naive_false_alarm_rate": 0.007446016381236039,
+            "ua_false_alarm_rate": 0.0,
+            "naive_detection_rate": 0.815595363540569,
+            "ua_confirmed_detection_rate": 0.5458377239199157,
+            "ua_watch_or_confirmed_detection_rate": 0.9631190727081138
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.005,
+            "coverage": 0.6003490401396161,
+            "mean_width": 0.005004619506148112,
+            "rmse": 0.0024300792162092267,
+            "naive_false_alarm_rate": 0.16530156366344007,
+            "ua_false_alarm_rate": 0.04988830975428146,
+            "naive_detection_rate": 0.9905163329820864,
+            "ua_confirmed_detection_rate": 0.8872497365648051,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.01,
+            "coverage": 0.325043630017452,
+            "mean_width": 0.005186735307343998,
+            "rmse": 0.004048619169438928,
+            "naive_false_alarm_rate": 0.308265078183172,
+            "ua_false_alarm_rate": 0.154132539091586,
+            "naive_detection_rate": 0.9936775553213909,
+            "ua_confirmed_detection_rate": 0.9209694415173867,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "P2",
+            "bias": 0.02,
+            "coverage": 0.25654450261780104,
+            "mean_width": 0.005649313618793412,
+            "rmse": 0.006764653772558169,
+            "naive_false_alarm_rate": 0.5286671630677587,
+            "ua_false_alarm_rate": 0.34996276991809383,
+            "naive_detection_rate": 0.9947312961011591,
+            "ua_confirmed_detection_rate": 0.9304531085353003,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.02,
+            "coverage": 0.5239965095986039,
+            "mean_width": 0.005662411457177016,
+            "rmse": 0.0034463309322861034,
+            "naive_false_alarm_rate": 0.193596425912137,
+            "ua_false_alarm_rate": 0.0759493670886076,
+            "naive_detection_rate": 0.9683877766069547,
+            "ua_confirmed_detection_rate": 0.8303477344573235,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.01,
+            "coverage": 0.7840314136125655,
+            "mean_width": 0.005116395117983864,
+            "rmse": 0.0019140981161196826,
+            "naive_false_alarm_rate": 0.09158600148920328,
+            "ua_false_alarm_rate": 0.016381236038719285,
+            "naive_detection_rate": 0.9810326659641728,
+            "ua_confirmed_detection_rate": 0.8008429926238145,
+            "ua_watch_or_confirmed_detection_rate": 0.9968387776606955
+          },
+          {
+            "sensor": "Pexh",
+            "bias": -0.005,
+            "coverage": 0.8555846422338569,
+            "mean_width": 0.004883605523621056,
+            "rmse": 0.0015426968388443305,
+            "naive_false_alarm_rate": 0.06031273268801191,
+            "ua_false_alarm_rate": 0.0037230081906180195,
+            "naive_detection_rate": 0.9704952581664911,
+            "ua_confirmed_detection_rate": 0.7787144362486829,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.005,
+            "coverage": 0.8979057591623036,
+            "mean_width": 0.005118931986817914,
+            "rmse": 0.0015991998280756327,
+            "naive_false_alarm_rate": 0.0379746835443038,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.946259220231823,
+            "ua_confirmed_detection_rate": 0.702845100105374,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.01,
+            "coverage": 0.8385689354275742,
+            "mean_width": 0.005552382823625209,
+            "rmse": 0.0019874396793754536,
+            "naive_false_alarm_rate": 0.03052866716306776,
+            "ua_false_alarm_rate": 0.0022338049143708115,
+            "naive_detection_rate": 0.8861959957850368,
+            "ua_confirmed_detection_rate": 0.6206533192834562,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "Pexh",
+            "bias": 0.02,
+            "coverage": 0.662303664921466,
+            "mean_width": 0.006119866922538096,
+            "rmse": 0.003030713003760761,
+            "naive_false_alarm_rate": 0.045420699925539834,
+            "ua_false_alarm_rate": 0.004467609828741623,
+            "naive_detection_rate": 0.8029504741833509,
+            "ua_confirmed_detection_rate": 0.4952581664910432,
+            "ua_watch_or_confirmed_detection_rate": 0.9610115911485775
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.02,
+            "coverage": 0.8237347294938918,
+            "mean_width": 0.0050428834442123975,
+            "rmse": 0.0017810536530425687,
+            "naive_false_alarm_rate": 0.021593447505584513,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9114857744994731,
+            "ua_confirmed_detection_rate": 0.6691253951527925,
+            "ua_watch_or_confirmed_detection_rate": 0.9947312961011591
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.01,
+            "coverage": 0.8717277486910995,
+            "mean_width": 0.005017284827470059,
+            "rmse": 0.0015907628834981797,
+            "naive_false_alarm_rate": 0.03425167535368578,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9409905163329821,
+            "ua_confirmed_detection_rate": 0.7112750263435195,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": -0.005,
+            "coverage": 0.8922338568935427,
+            "mean_width": 0.0049967923631925315,
+            "rmse": 0.0015254078145008473,
+            "naive_false_alarm_rate": 0.0387192851824274,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9525816649104321,
+            "ua_confirmed_detection_rate": 0.7334035827186512,
+            "ua_watch_or_confirmed_detection_rate": 0.9989462592202318
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.005,
+            "coverage": 0.893542757417103,
+            "mean_width": 0.004981021214433449,
+            "rmse": 0.001498944339766755,
+            "naive_false_alarm_rate": 0.058823529411764705,
+            "ua_false_alarm_rate": 0.0037230081906180195,
+            "naive_detection_rate": 0.9662802950474183,
+            "ua_confirmed_detection_rate": 0.7734457323498419,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.01,
+            "coverage": 0.8835078534031413,
+            "mean_width": 0.004989321833413263,
+            "rmse": 0.0015359069833479418,
+            "naive_false_alarm_rate": 0.06924795234549516,
+            "ua_false_alarm_rate": 0.004467609828741623,
+            "naive_detection_rate": 0.9736564805057956,
+            "ua_confirmed_detection_rate": 0.78609062170706,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "TIC",
+            "bias": 0.02,
+            "coverage": 0.8455497382198953,
+            "mean_width": 0.005004836192818147,
+            "rmse": 0.0016829143630730462,
+            "naive_false_alarm_rate": 0.08413998510796723,
+            "ua_false_alarm_rate": 0.010424422933730455,
+            "naive_detection_rate": 0.9799789251844047,
+            "ua_confirmed_detection_rate": 0.8103266596417281,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.02,
+            "coverage": 0.8350785340314136,
+            "mean_width": 0.0049595111641471895,
+            "rmse": 0.0017194638367416745,
+            "naive_false_alarm_rate": 0.027550260610573342,
+            "ua_false_alarm_rate": 0.0007446016381236039,
+            "naive_detection_rate": 0.9209694415173867,
+            "ua_confirmed_detection_rate": 0.6912539515279241,
+            "ua_watch_or_confirmed_detection_rate": 0.9947312961011591
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.01,
+            "coverage": 0.8739092495636999,
+            "mean_width": 0.004966147180963865,
+            "rmse": 0.00156766025424733,
+            "naive_false_alarm_rate": 0.034996276991809384,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9494204425711275,
+            "ua_confirmed_detection_rate": 0.7249736564805058,
+            "ua_watch_or_confirmed_detection_rate": 0.9978925184404637
+          },
+          {
+            "sensor": "mf",
+            "bias": -0.005,
+            "coverage": 0.8883071553228621,
+            "mean_width": 0.004970835308326374,
+            "rmse": 0.0015185687658758635,
+            "naive_false_alarm_rate": 0.039463886820551006,
+            "ua_false_alarm_rate": 0.0014892032762472078,
+            "naive_detection_rate": 0.9546891464699684,
+            "ua_confirmed_detection_rate": 0.7386722866174921,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.005,
+            "coverage": 0.900087260034904,
+            "mean_width": 0.00500600506017705,
+            "rmse": 0.0014968294478721806,
+            "naive_false_alarm_rate": 0.058078927773641105,
+            "ua_false_alarm_rate": 0.0029784065524944155,
+            "naive_detection_rate": 0.964172813487882,
+            "ua_confirmed_detection_rate": 0.7639620653319283,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.01,
+            "coverage": 0.8987783595113438,
+            "mean_width": 0.005021228706518027,
+            "rmse": 0.001526458082358431,
+            "naive_false_alarm_rate": 0.06552494415487714,
+            "ua_false_alarm_rate": 0.004467609828741623,
+            "naive_detection_rate": 0.9704952581664911,
+            "ua_confirmed_detection_rate": 0.7766069546891464,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          },
+          {
+            "sensor": "mf",
+            "bias": 0.02,
+            "coverage": 0.8656195462478184,
+            "mean_width": 0.005060384150988033,
+            "rmse": 0.0016492598589593075,
+            "naive_false_alarm_rate": 0.0781831720029784,
+            "ua_false_alarm_rate": 0.008935219657483246,
+            "naive_detection_rate": 0.9747102212855637,
+            "ua_confirmed_detection_rate": 0.7945205479452054,
+            "ua_watch_or_confirmed_detection_rate": 1.0
+          }
+        ]
+      }
+    }
+  },
+  "energy": {
+    "levels": [
+      0.0,
+      0.005,
+      0.01,
+      0.02,
+      0.03,
+      0.05
+    ],
+    "noise": "Gaussian measurement noise, sigma = level x reading, on the load and wind feeds",
+    "scenarios": {
+      "stale": "Models and calibration from clean 2015-2018 history; noisy feeds from 2019.",
+      "matched": "Models retrained and calibrated on history with the same feed noise."
+    },
+    "horizon_h": 3,
+    "alpha": 0.1,
+    "sweep": {
+      "stale": [
+        {
+          "level": 0.0,
+          "mae": 192.62376733641145,
+          "coverage_raw": 0.7670687968699055,
+          "coverage_static": 0.8648190414085426,
+          "coverage_aci": 0.9001630257580697,
+          "width_static": 859.732117479853,
+          "width_aci": 950.2114421821366,
+          "wide_interval_share": 0.1660906423214868
+        },
+        {
+          "level": 0.005,
+          "mae": 194.86166146122164,
+          "coverage_raw": 0.7617215520052169,
+          "coverage_static": 0.863840886860124,
+          "coverage_aci": 0.9000978154548419,
+          "width_static": 861.5484459617733,
+          "width_aci": 958.6671385253038,
+          "wide_interval_share": 0.1700032605151614
+        },
+        {
+          "level": 0.01,
+          "mae": 201.59435380475094,
+          "coverage_raw": 0.7512226931855233,
+          "coverage_static": 0.8576459080534724,
+          "coverage_aci": 0.9001630257580697,
+          "width_static": 867.1712746287644,
+          "width_aci": 975.8216908315567,
+          "wide_interval_share": 0.17619823932181283
+        },
+        {
+          "level": 0.02,
+          "mae": 223.8438754887962,
+          "coverage_raw": 0.7225301597652429,
+          "coverage_static": 0.8350831431366156,
+          "coverage_aci": 0.9000978154548419,
+          "width_static": 889.6210262310914,
+          "width_aci": 1057.6007947136682,
+          "wide_interval_share": 0.2234757091620476
+        },
+        {
+          "level": 0.03,
+          "mae": 254.10088199598584,
+          "coverage_raw": 0.6971633518095859,
+          "coverage_static": 0.80873818063254,
+          "coverage_aci": 0.9000978154548419,
+          "width_static": 919.7328587242188,
+          "width_aci": 1151.128882807656,
+          "wide_interval_share": 0.28888164329964133
+        },
+        {
+          "level": 0.05,
+          "mae": 321.1261578849516,
+          "coverage_raw": 0.6498206716661232,
+          "coverage_static": 0.7661558526247148,
+          "coverage_aci": 0.900032605151614,
+          "width_static": 983.6462718729888,
+          "width_aci": 1335.2721217541828,
+          "wide_interval_share": 0.45888490381480274
+        }
+      ],
+      "matched": [
+        {
+          "level": 0.0,
+          "mae": 192.62376733641145,
+          "coverage_raw": 0.7670687968699055,
+          "coverage_static": 0.8648190414085426,
+          "coverage_aci": 0.9001630257580697,
+          "width_static": 859.732117479853,
+          "width_aci": 950.2114421821366,
+          "wide_interval_share": 0.1660906423214868
+        },
+        {
+          "level": 0.005,
+          "mae": 196.44379890516043,
+          "coverage_raw": 0.7694815780893381,
+          "coverage_static": 0.8703619171829149,
+          "coverage_aci": 0.900032605151614,
+          "width_static": 874.1499463282742,
+          "width_aci": 949.5614851364315,
+          "wide_interval_share": 0.14991848712096512
+        },
+        {
+          "level": 0.01,
+          "mae": 203.86447296147182,
+          "coverage_raw": 0.7580045647212259,
+          "coverage_static": 0.868144766873166,
+          "coverage_aci": 0.900032605151614,
+          "width_static": 904.7647720559564,
+          "width_aci": 987.7847468327013,
+          "wide_interval_share": 0.15213563743071407
+        },
+        {
+          "level": 0.02,
+          "mae": 220.092325246312,
+          "coverage_raw": 0.7490707531790023,
+          "coverage_static": 0.8723834365829801,
+          "coverage_aci": 0.9002282360612976,
+          "width_static": 954.5473848725712,
+          "width_aci": 1021.9559089856173,
+          "wide_interval_share": 0.14698402347570916
+        },
+        {
+          "level": 0.03,
+          "mae": 235.7591783709688,
+          "coverage_raw": 0.7330290185849364,
+          "coverage_static": 0.8736876426475383,
+          "coverage_aci": 0.9002282360612976,
+          "width_static": 1006.8831646522082,
+          "width_aci": 1077.296738745097,
+          "wide_interval_share": 0.1537658950114118
+        },
+        {
+          "level": 0.05,
+          "mae": 254.69283406591163,
+          "coverage_raw": 0.7053146397130746,
+          "coverage_static": 0.8636452559504402,
+          "coverage_aci": 0.9000978154548419,
+          "width_static": 1050.8961246933277,
+          "width_aci": 1154.9259608874981,
+          "wide_interval_share": 0.18728399087055755
+        }
+      ]
+    },
+    "fault": {
+      "start": "2019-10-07",
+      "weeks": 6,
+      "sigma": 0.03,
+      "freeze_start_prob": 0.04,
+      "freeze_mean_hours": 12,
+      "end": "2019-11-18",
+      "rolling_window_h": 168,
+      "frozen_share_of_hours": {
+        "load": 0.25297619047619047,
+        "wind": 0.4107142857142857
+      },
+      "during": {
+        "mae": 340.5547841479622,
+        "coverage_raw": 0.5783730158730159,
+        "coverage_static": 0.6815476190476191,
+        "coverage_aci": 0.8869047619047619,
+        "width_static": 792.3325875545256,
+        "width_aci": 1419.9367986957886,
+        "wide_interval_share": 0.49702380952380953
+      },
+      "same_weeks_without_fault": {
+        "mae": 136.28600523080277,
+        "coverage_raw": 0.8174603174603174,
+        "coverage_static": 0.9295634920634921,
+        "coverage_aci": 0.9007936507936508,
+        "width_static": 710.5551699268148,
+        "width_aci": 657.3228812746204,
+        "wide_interval_share": 0.008928571428571428
+      },
+      "after_6_weeks": {
+        "mae": 166.0848510053067,
+        "coverage_raw": 0.7728174603174603,
+        "coverage_static": 0.8680555555555556,
+        "coverage_aci": 0.9107142857142857,
+        "width_static": 750.537651421348,
+        "width_aci": 885.417143168555,
+        "wide_interval_share": 0.04861111111111111
+      }
+    }
+  }
+}

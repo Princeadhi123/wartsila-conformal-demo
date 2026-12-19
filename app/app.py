@@ -10,16 +10,18 @@ for p in (ROOT / "src", ROOT / "app"):
 import streamlit as st
 
 st.set_page_config(
-    page_title="Uncertainty-Aware Decision Agent — demo",
+    page_title="Uncertainty-Aware Decision Agent",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
+import common as C      # noqa: E402
 import page_energy      # noqa: E402
 import page_marine      # noqa: E402
+import page_noise       # noqa: E402
 import page_overview    # noqa: E402
 import page_pilot       # noqa: E402
 import page_trust       # noqa: E402
-
 
 
 def overview():
@@ -38,17 +40,24 @@ def trust_validation():
     page_trust.show()
 
 
+def stress_test():
+    page_noise.show()
+
+
 def pilot_proposal():
     page_pilot.show()
 
 
+C.inject_global_css()
 nav = st.navigation(
     [
         st.Page(overview, title="Overview", default=True),
         st.Page(marine_console, title="Marine console"),
         st.Page(energy_console, title="Energy console"),
-        st.Page(trust_validation, title="Trust & validation"),
-        st.Page(pilot_proposal, title="Pilot proposal"),
-    ]
+        st.Page(trust_validation, title="Validation"),
+        st.Page(stress_test, title="Noise stress test"),
+        st.Page(pilot_proposal, title="Pilot"),
+    ],
+    position="top",
 )
 nav.run()

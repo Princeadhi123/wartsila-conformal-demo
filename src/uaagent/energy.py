@@ -72,6 +72,29 @@ def fit_quantile(X: pd.DataFrame, y: pd.Series, q: float) -> lgb.LGBMRegressor:
     return m.fit(X, y)
 
 
+QUANTILES = (ALPHA / 2, 0.5, 1 - ALPHA / 2)
+
+
+def feature_columns(data: pd.DataFrame) -> list[str]:
+    return [c for c in data.columns if c not in ("y", "wind_now", "target_time")]
+
+
+def split_by_year(data: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Chronological split on target time: train 2015-2017, calibration 2018, test 2019+."""
+    tt = pd.DatetimeIndex(data["target_time"])
+    return data[tt.year <= 2017], data[tt.year == 2018], data[tt.year >= 2019].copy()
+
+
+def fit_models(train: pd.DataFrame, feats: list[str]) -> dict:
+    return {q: fit_quantile(train[feats], train["y"], q) for q in QUANTILES}
+
+
+def predict_quantiles(models: dict, df: pd.DataFrame, feats: list[str]) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """(lower 5 %, median, upper 95 %) with the bounds ordered around the median."""
+    lo, mid, hi = (models[q].predict(df[feats]) for q in QUANTILES)
+    return np.minimum(lo, mid), mid, np.maximum(hi, mid)
+
+
 def reserve_stats(y: np.ndarray, scheduled: np.ndarray, reserve: np.ndarray) -> dict:
     short = y - (scheduled + reserve)
     return {
@@ -105,18 +128,12 @@ def _alert_stats(test: pd.DataFrame, reserve_ref: float, width_ref: float) -> di
 
 def run() -> dict:
     data = build_features(load_energy())
-    feats = [c for c in data.columns if c not in ("y", "wind_now", "target_time")]
-    tt = pd.DatetimeIndex(data["target_time"])
-    train, cal, test = data[tt.year <= 2017], data[tt.year == 2018], data[tt.year >= 2019].copy()
+    feats = feature_columns(data)
+    train, cal, test = split_by_year(data)
 
-    models = {q: fit_quantile(train[feats], train["y"], q) for q in (ALPHA / 2, 0.5, 1 - ALPHA / 2)}
-
-    def predict(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        lo, mid, hi = (models[q].predict(df[feats]) for q in (ALPHA / 2, 0.5, 1 - ALPHA / 2))
-        return np.minimum(lo, mid), mid, np.maximum(hi, mid)
-
-    qlo_c, mid_c, qhi_c = predict(cal)
-    qlo, mid, qhi = predict(test)
+    models = fit_models(train, feats)
+    qlo_c, mid_c, qhi_c = predict_quantiles(models, cal, feats)
+    qlo, mid, qhi = predict_quantiles(models, test, feats)
     y_c, y = cal["y"].to_numpy(), test["y"].to_numpy()
 
     scores = cp.cqr_scores(y_c, qlo_c, qhi_c)

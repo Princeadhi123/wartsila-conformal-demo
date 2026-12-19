@@ -1,9 +1,11 @@
 """Regenerate all pipeline artifacts: python scripts/run_pipeline.py
 
 Runs the marine track (ensemble + conformal on the UCI naval propulsion
-dataset) then the energy track (quantile regression + CQR/ACI on Finnish
-residual load). Each takes roughly 1-2 minutes. Artifacts land in
-`artifacts/` and are consumed by the demo app and the tests.
+dataset), the energy track (quantile regression + CQR/ACI on Finnish
+residual load) and the synthetic-noise stress test of both. Each takes
+roughly 1-2 minutes; pass --skip-noise to leave the stress test out.
+Artifacts land in `artifacts/` and are consumed by the demo app and the
+tests.
 """
 from __future__ import annotations
 
@@ -14,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from uaagent import energy, marine  # noqa: E402
+from uaagent import energy, marine, noise  # noqa: E402
 
 
 def main() -> None:
@@ -42,6 +44,17 @@ def main() -> None:
         f"dynamic reserve: mean {r['mean_reserve_mw']:.0f} MW, "
         f"shortfall freq {r['shortfall_frequency']:.3f}"
     )
+    if "--skip-noise" not in sys.argv[1:]:
+        print("== noise stress test ==")
+        nm = noise.run()
+        for scen in ("matched", "stale"):
+            r = next(x for x in nm["marine"]["targets"]["kMc"]["test"][scen]
+                     if x["level"] == 8.0)
+            print(f"kMc at 8x sensor noise, {scen}: coverage {r['coverage']:.3f}, "
+                  f"ua false alarms {r['ua_false_alarm_rate']:.4f}")
+        f = nm["energy"]["fault"]["during"]
+        print(f"energy feed fault: static coverage {f['coverage_static']:.3f}, "
+              f"ACI {f['coverage_aci']:.3f}")
     print(f"done in {time.time() - t0:.0f}s")
 
 

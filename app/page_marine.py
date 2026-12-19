@@ -1,8 +1,6 @@
 """Page 2 — Marine console: live replay of the voyage with UA alerts."""
 from __future__ import annotations
 
-import math
-
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -10,14 +8,19 @@ from plotly.subplots import make_subplots
 
 import common as C
 
-_TARGETS = {"kMc": "Compressor decay kMc", "kMt": "HP turbine decay kMt"}
-_SENSORS = {"T48": "HP turbine exit temp T48, °C", "T2": "Compressor outlet temp T2, °C",
-            "P2": "Compressor outlet pressure P2, bar", "mf": "Fuel flow, kg/s"}
+_TARGETS = {"kMc": "Compressor kMc", "kMt": "HP turbine kMt"}
+_SENSORS = {"T48": "HP turbine exit temperature T48, °C",
+            "T2": "Compressor outlet temperature T2, °C",
+            "P2": "Compressor outlet pressure P2, bar",
+            "mf": "Fuel flow, kg/s"}
 _YRANGES = {"kMc": [0.955, 1.005], "kMt": [0.972, 1.004]}
 _WINDOW = 240
+_WASH_STEP = 560
 _TRANSPARENT = "rgba(0,0,0,0)"
-_GRID_COLOR = "rgba(255,255,255,0.08)"
-_CONVENTIONAL_ALARM = "conventional alarm"
+_CONVENTIONAL_ALARM = "Conventional alarm"
+_MODES = {"Auto": "Auto", "Focus": "focus", "Standard": "standard",
+          "Deep dive": "deep_dive"}
+_RANK = {"band": 1, "est": 2, "truth": 3, "alarm": 4, "watch": 5, "confirmed": 6}
 
 
 def _state_at(row, target: str) -> str:
@@ -28,19 +31,18 @@ def _state_at(row, target: str) -> str:
     return "normal"
 
 
-def _spark(title: str, x, y, height: int = 150) -> go.Figure:
+def _spark(title: str, x, y, height: int = 128) -> go.Figure:
     fig = go.Figure(go.Scatter(
-        x=x, y=y, mode="lines",
-        line={"color": C.COLORS["band_line"], "width": 1.4}))
+        x=x, y=y, mode="lines", line={"color": C.INK2, "width": 1.3},
+        hovertemplate="hour %{x}: %{y:,.2f}<extra></extra>"))
+    C.style_fig(fig, height, legend=False, top=26, hovermode="x")
     fig.update_layout(
-        title={"text": title, "font": {"size": 12, "color": "#8FA6BC"}},
-        height=height, margin={"l": 10, "r": 10, "t": 30, "b": 10},
-        paper_bgcolor=_TRANSPARENT, plot_bgcolor=_TRANSPARENT,
-        font={"color": "#8FA6BC"}, showlegend=False,
-        yaxis={"autorange": True}, uirevision=title,
+        title={"text": title, "font": {"size": 12, "color": C.INK2},
+               "x": 0, "xanchor": "left", "y": 0.98, "yanchor": "top"},
+        uirevision=title,
     )
-    fig.update_xaxes(gridcolor=_GRID_COLOR, showticklabels=False)
-    fig.update_yaxes(gridcolor=_GRID_COLOR, nticks=3)
+    fig.update_xaxes(showticklabels=False, showline=False)
+    fig.update_yaxes(nticks=3, tickformat="~s")
     return fig
 
 
@@ -48,10 +50,7 @@ def _add_alert_markers(fig: go.Figure, ua: list[dict], naive: list[dict],
                        target: str, row: int, xset: set,
                        legend_done: set) -> None:
     kind_prefix = "compressor" if target == "kMc" else "turbine"
-    for state, col, lname in (
-        ("watch", C.COLORS["watch"], "UA watch"),
-        ("confirmed", C.COLORS["confirmed"], "UA confirmed"),
-    ):
+    for state, lname in (("watch", "Watch"), ("confirmed", "Confirmed")):
         pts = [a for a in ua if a["kind"].startswith(kind_prefix)
                and a["state"] == state and a["step"] in xset]
         if pts:
@@ -59,10 +58,10 @@ def _add_alert_markers(fig: go.Figure, ua: list[dict], naive: list[dict],
                 go.Scatter(
                     x=[a["step"] for a in pts],
                     y=[a["estimate"] for a in pts], mode="markers",
-                    marker={"symbol": "diamond", "size": 13, "color": col,
-                            "line": {"color": "#0B1B2B", "width": 1.5}},
-                    name=lname, legendgroup=lname,
-                    showlegend=lname not in legend_done),
+                    marker=C.marker_style(state, 12),
+                    name=lname, legendgroup=lname, legendrank=_RANK[state],
+                    showlegend=lname not in legend_done,
+                    hovertemplate=f"hour %{{x}}: {lname.lower()}<extra></extra>"),
                 row=row, col=1)
             legend_done.add(lname)
     pts = [a for a in naive if a["kind"].startswith(kind_prefix)
@@ -72,12 +71,10 @@ def _add_alert_markers(fig: go.Figure, ua: list[dict], naive: list[dict],
             go.Scatter(
                 x=[a["step"] for a in pts],
                 y=[a["estimate"] for a in pts], mode="markers",
-                marker={"symbol": "triangle-up", "size": 13,
-                        "color": C.COLORS["confirmed"],
-                        "line": {"color": "#0B1B2B", "width": 1.5}},
+                marker=C.marker_style("alarm", 12),
                 name=_CONVENTIONAL_ALARM, legendgroup="naive",
-                showlegend="naive" not in legend_done,
-                hovertext=_CONVENTIONAL_ALARM),
+                legendrank=_RANK["alarm"], showlegend="naive" not in legend_done,
+                hovertemplate="hour %{x}: conventional alarm<extra></extra>"),
             row=row, col=1)
         legend_done.add("naive")
 
@@ -85,10 +82,8 @@ def _add_alert_markers(fig: go.Figure, ua: list[dict], naive: list[dict],
 def _main_fig(win: pd.DataFrame, ua: list[dict], naive: list[dict],
               truth: bool, wash_step: int | None,
               thresholds: dict) -> go.Figure:
-    fig = make_subplots(
-        rows=2, cols=1, shared_xaxes=True, vertical_spacing=0.10,
-        subplot_titles=list(_TARGETS.values()),
-    )
+    fig = make_subplots(rows=2, cols=1, shared_xaxes=True,
+                        vertical_spacing=0.07)
     x = list(win["step"])
     xset = set(x)
     legend_done = set()
@@ -97,60 +92,58 @@ def _main_fig(win: pd.DataFrame, ua: list[dict], naive: list[dict],
             go.Scatter(
                 x=x + x[::-1],
                 y=list(win[f"{target}_hi"]) + list(win[f"{target}_lo"])[::-1],
-                fill="toself", fillcolor=C.COLORS["band"],
+                fill="toself", fillcolor=C.BAND_FILL,
                 line={"width": 0}, hoverinfo="skip",
-                name="90% conformal band", legendgroup="band",
+                name="90% interval", legendgroup="band", legendrank=_RANK["band"],
                 showlegend="band" not in legend_done),
             row=i, col=1)
         legend_done.add("band")
         fig.add_trace(
             go.Scatter(x=x, y=win[f"{target}_mu"], mode="lines",
-                       line={"color": C.COLORS["band_line"], "width": 1.2},
-                       name="ensemble estimate", legendgroup="est",
-                       showlegend="est" not in legend_done),
+                       line={"color": C.BAND, "width": 1.4},
+                       name="Estimate", legendgroup="est", legendrank=_RANK["est"],
+                       showlegend="est" not in legend_done,
+                       hovertemplate="%{y:.4f}<extra>" + target + "</extra>"),
             row=i, col=1)
         legend_done.add("est")
         if truth:
             fig.add_trace(
                 go.Scatter(x=x, y=win[target], mode="lines",
-                           line={"color": C.COLORS["healthy"], "width": 1.5,
-                                 "dash": "dot"},
-                           name="ground truth (simulator)",
-                           legendgroup="truth",
-                           showlegend="truth" not in legend_done),
+                           line={"color": C.INK, "width": 1.4, "dash": "dot"},
+                           name="Ground truth (simulator)",
+                           legendgroup="truth", legendrank=_RANK["truth"],
+                           showlegend="truth" not in legend_done,
+                           hovertemplate="%{y:.3f}<extra>truth</extra>"),
                 row=i, col=1)
             legend_done.add("truth")
-        fig.add_hline(y=thresholds[target], line_dash="dash",
-                      line_color=C.COLORS["accent"], row=i, col=1)
+        C.ref_line(fig, thresholds[target], f"Threshold {thresholds[target]}",
+                   row=i, col=1, position="bottom left")
         _add_alert_markers(fig, ua, naive, target, i, xset, legend_done)
     if wash_step is not None:
         for i in (1, 2):
-            fig.add_vline(x=wash_step, line_dash="dot",
-                          line_color=C.COLORS["healthy"], row=i, col=1)
-    # legend swatches for marker types even when none are visible yet
-    for lname, sym, col in (
-        (_CONVENTIONAL_ALARM, "triangle-up", C.COLORS["confirmed"]),
-        ("UA watch", "diamond", C.COLORS["watch"]),
-        ("UA confirmed", "diamond", C.COLORS["confirmed"]),
-    ):
-        if lname not in legend_done:
+            fig.add_vline(x=wash_step, line={"color": C.INK3, "width": 1,
+                                             "dash": "dot"}, row=i, col=1)
+        fig.add_annotation(x=wash_step, y=1.0, yref="y domain", yanchor="bottom",
+                           text="Compressor wash", showarrow=False,
+                           font={"size": 12, "color": C.INK2}, xanchor="left",
+                           xshift=4)
+    # legend swatches for marker types not in view yet, so the legend never
+    # changes during playback (a [None] point keeps the legend entry)
+    for lname, kind in ((_CONVENTIONAL_ALARM, "alarm"), ("Watch", "watch"),
+                        ("Confirmed", "confirmed")):
+        done_key = "naive" if kind == "alarm" else lname
+        if done_key not in legend_done:
             fig.add_trace(
-                go.Scatter(x=[], y=[], mode="markers",
-                           marker={"symbol": sym, "size": 13, "color": col,
-                                   "line": {"color": "#0B1B2B", "width": 1.5}},
-                           name=lname, showlegend=True),
+                go.Scatter(x=[None], y=[None], mode="markers",
+                           marker=C.marker_style(kind, 12), hoverinfo="skip",
+                           name=lname, legendrank=_RANK[kind], showlegend=True),
                 row=1, col=1)
-    fig.update_layout(
-        height=560, margin={"l": 10, "r": 10, "t": 95, "b": 10},
-        paper_bgcolor=_TRANSPARENT, plot_bgcolor=_TRANSPARENT,
-        font={"color": "#E8EEF4"},
-        legend={"orientation": "h", "yanchor": "bottom", "y": 1.02, "x": 0},
-        uirevision="marine-main",
-    )
-    fig.update_xaxes(gridcolor=_GRID_COLOR)
+    C.style_fig(fig, 520, top=36)
+    fig.update_layout(uirevision="marine-main", hovermode="x")
     for i, target in enumerate(_TARGETS, start=1):
-        fig.update_yaxes(gridcolor=_GRID_COLOR,
-                         range=_YRANGES[target], row=i, col=1)
+        fig.update_yaxes(range=_YRANGES[target], title_text=_TARGETS[target],
+                         tickformat=".3f", nticks=5, row=i, col=1)
+    fig.update_xaxes(title_text="Voyage hour", row=2, col=1)
     return fig
 
 
@@ -177,52 +170,59 @@ def _live(voy, metrics, ua, naive, fuel_price, mode_override, extra):
 
     # ---- status strip ------------------------------------------------------
     fep = row["fuel_excess_pct"]
-    pen = "–" if pd.isna(fep) else f"€{float(fep) / 100 * float(row['mf_healthy']) * 3600 * 24 / 1000 * fuel_price:,.0f}/day"
+    pen = ("–" if pd.isna(fep) else
+           f"€{float(fep) / 100 * float(row['mf_healthy']) * 3600 * 24 / 1000 * fuel_price:,.0f}"
+           "<small> /day</small>")
+    load_tip = (f"{active} active alerts, {new} new in the last 24 h, "
+                f"{'a' if crit else 'no'} confirmed alert")
     with st.container(key="m_replay_status"):
-        st.markdown(
-            f"**Hour {step}** · ship speed **{row['v']:.0f} kn** · "
-            + C.state_chip(states["kMc"], "compressor ") + " "
-            + C.state_chip(states["kMt"], "turbine ") + " "
-            + C.chip(f"load {score:.2f} · {C.MODE_LABEL[mode]}",
-                     C.COLORS["band_line"])
-            + f" · est. fuel penalty **{pen}** *(illustrative)*",
-            unsafe_allow_html=True,
-        )
-        st.caption(
-            C.MODE_DESCRIPTIONS[mode]
-            + f" (active {active}, new in 24 h {new}, critical {crit})"
-        )
+        st.markdown(C.readouts([
+            ("Voyage hour", f"{step}"),
+            ("Ship speed", f"{row['v']:.0f}<small> kn</small>"),
+            ("Compressor", C.state_html(states["kMc"])),
+            ("Turbine", C.state_html(states["kMt"])),
+            ("Operator load", f"{score:.2f}", load_tip),
+            ("Advisory mode", C.MODE_LABEL[mode], C.MODE_DESCRIPTIONS[mode]),
+            ("Fuel penalty, illustrative", pen,
+             "Extra fuel of the true decay state at this speed and fuel price"),
+        ]), unsafe_allow_html=True)
 
-    left, right = st.columns([0.65, 0.35])
+    left, right = st.columns([0.65, 0.35], gap="medium")
     with left:
         win = (voy.iloc[: step + 1] if ss.m_full
                else voy.iloc[max(0, step - _WINDOW + 1): step + 1])
-        wash_step = 560 if step >= 560 else None
+        wash_step = _WASH_STEP if step >= _WASH_STEP else None
         st.plotly_chart(
             _main_fig(win, ua, naive, ss.m_truth, wash_step,
                       metrics["thresholds"]),
             width="stretch", key="m_main_chart",
-            config={"scrollZoom": False},
+            config={"scrollZoom": False, "displayModeBar": False},
         )
         st.caption(
-            "The conformal band widens at low ship speed — the health state "
-            "is less observable there."
+            "The interval widens at low ship speed, where the plant's health "
+            "is harder to observe."
         )
         cols = st.columns(4)
         for col, (sensor, label) in zip(cols, _SENSORS.items()):
             col.plotly_chart(_spark(label, win["step"], win[sensor]),
                              width="stretch",
                              key=f"m_spark_{sensor}",
-                             config={"scrollZoom": False})
+                             config={"scrollZoom": False, "displayModeBar": False})
     with right, st.container(height=760):
-        st.markdown("**Conventional alarms (point estimate)**")
-        C.render_naive_feed(naive, step, ss.m_truth)
-        st.markdown("**Uncertainty-aware agent**")
-        sel = C.render_ua_feed(ua, step, "m_alert_sel")
-        st.divider()
-        st.markdown("**Agent advisory**")
+        st.markdown('<div class="ua-panel-h">Conventional alarms</div>'
+                    '<p class="ua-panel-s">Fire when the point estimate is below '
+                    'the threshold.</p>', unsafe_allow_html=True)
+        C.render_naive_feed(naive, step, ss.m_truth, max_items=4)
+        st.markdown('<div class="ua-panel-h">Uncertainty-aware agent</div>'
+                    '<p class="ua-panel-s">Watch when the interval reaches the '
+                    'threshold; confirmed when all of it is past.</p>',
+                    unsafe_allow_html=True)
+        sel = C.render_ua_feed(ua, step, "m_alert_sel", max_items=5)
+        st.markdown(f'<div class="ua-panel-h ua-sep">Advisory</div><p class="ua-panel-s">'
+                    f'{C.MODE_LABEL[mode]} mode. {C.MODE_DESCRIPTIONS[mode]}</p>',
+                    unsafe_allow_html=True)
         if sel is None:
-            st.caption("Select an alert once raised to see the advisory.")
+            st.caption("The advisory appears once the agent raises an alert.")
         else:
             C.render_advisory(sel, mode)
 
@@ -251,7 +251,8 @@ def _jump(step) -> None:
 
 def _on_speed() -> None:
     ss = st.session_state
-    ss.m_speed = ss.m_speed_sel
+    if ss.m_speed_sel is not None:
+        ss.m_speed = ss.m_speed_sel
     ss.m_dirty = True
 
 
@@ -276,15 +277,14 @@ def _on_slider() -> None:
 def show() -> None:
     C.reserve_replay_status_space()
     C.reserve_chart_space({
-        "m_main_chart": 560, "m_spark_T48": 150, "m_spark_T2": 150,
-        "m_spark_P2": 150, "m_spark_mf": 150})
-    st.title("Marine console — propulsion health, live replay")
-    st.caption(
-        "A frigate propulsion plant replays 720 operating hours. The agent "
-        "estimates compressor (kMc) and turbine (kMt) decay with calibrated "
-        "90% intervals and only 'confirms' when the whole interval is beyond "
-        "the action threshold."
-    )
+        "m_main_chart": 520, "m_spark_T48": 128, "m_spark_T2": 128,
+        "m_spark_P2": 128, "m_spark_mf": 128})
+    C.page_header(
+        "Marine console",
+        "A frigate's gas-turbine plant replays 720 operating hours. The agent "
+        "estimates compressor and turbine decay with a calibrated 90% interval "
+        "and confirms an alert only when the whole interval is past the action "
+        "threshold.")
     voy = C.load_marine_voyage()
     metrics = C.load_marine_metrics()
     ua = C.get_marine_alerts()
@@ -308,41 +308,47 @@ def show() -> None:
         if qp.get("extra"):
             ss.m_extra = int(qp["extra"])
 
-    with st.sidebar:
-        st.header("Console settings")
-        fuel_price = st.number_input(
-            "Fuel price (EUR/t, illustrative)", 100, 2000, 700, 50,
-            key="m_fuel_price", on_change=_mark_dirty)
-        mode_override = st.selectbox(
-            "Advisory mode", ["Auto", "Focus", "Standard", "Deep dive"],
-            key="m_mode", on_change=_mark_dirty)
-        extra = st.slider(
-            "Simulated additional concurrent alerts from other assets",
-            0, 6, key="m_extra", on_change=_mark_dirty)
-
-    mode_override = {"Focus": "focus", "Standard": "standard",
-                     "Deep dive": "deep_dive"}.get(mode_override, "Auto")
-
-    c = st.columns([1, 1, 1.4, 1.4, 3, 1.6, 1.8])
-    c[0].button("Pause" if ss.m_playing else "Play", key="m_play",
-                on_click=_play_pause)
-    c[1].button("Restart", key="m_restart", on_click=_restart)
-    c[2].button("Jump to first alert", key="m_first",
-                on_click=_jump, args=(min(a["step"] for a in ua),))
-    c[3].button("Jump to wash", key="m_wash", on_click=_jump, args=(560,))
-    ss.m_step = max(0, min(int(ss.m_step), len(voy) - 1))
-    ss.m_slider = int(ss.m_step)
-    c[4].slider("Voyage hour", 0, len(voy) - 1,
-                key="m_slider", on_change=_on_slider)
-    ss.m_speed_sel = ss.m_speed
-    c[5].selectbox("h / tick", [1, 4, 12],
-                   key="m_speed_sel", on_change=_on_speed)
-    with c[6]:
+    bar = st.container(horizontal=True, vertical_alignment="center",
+                       gap="small", key="m_transport")
+    with bar:
+        st.button("Pause" if ss.m_playing else "Play",
+                  icon=":material/pause:" if ss.m_playing else ":material/play_arrow:",
+                  key="m_play", type="primary", on_click=_play_pause)
+        st.button("Restart", icon=":material/replay:", key="m_restart",
+                  on_click=_restart)
+        st.button("First alert", key="m_first", on_click=_jump,
+                  args=(min(a["step"] for a in ua),),
+                  help="Jump to the hour of the first uncertainty-aware alert")
+        st.button("Wash", key="m_wash", on_click=_jump, args=(_WASH_STEP,),
+                  help="Jump to the compressor wash at hour 560")
+        ss.m_step = max(0, min(int(ss.m_step), len(voy) - 1))
+        ss.m_slider = int(ss.m_step)
+        st.slider("Voyage hour", 0, len(voy) - 1,
+                  key="m_slider", on_change=_on_slider,
+                  label_visibility="collapsed")
+        ss.m_speed_sel = ss.m_speed
+        st.segmented_control("Hours per tick", [1, 4, 12],
+                             format_func=lambda v: f"{v} h", key="m_speed_sel",
+                             on_change=_on_speed, label_visibility="collapsed",
+                             help="Voyage hours advanced per second of playback")
         ss.m_truth_t = ss.m_truth
-        st.toggle("Reveal ground truth (simulator)",
-                  key="m_truth_t", on_change=_on_truth)
-        ss.m_full_t = ss.m_full
-        st.toggle("Full history", key="m_full_t", on_change=_on_full)
+        st.toggle("Ground truth", key="m_truth_t", on_change=_on_truth,
+                  help="Reveal the simulator's true decay; marks false alarms")
+        with st.popover("Settings", icon=":material/tune:"):
+            mode_label = st.selectbox(
+                "Advisory mode", list(_MODES), key="m_mode", on_change=_mark_dirty,
+                help="Auto follows the operator-load router")
+            extra = st.slider(
+                "Concurrent alerts from other assets", 0, 6, key="m_extra",
+                on_change=_mark_dirty,
+                help="Simulated alert pressure; raises the operator load")
+            fuel_price = st.number_input(
+                "Fuel price, EUR per tonne (illustrative)", 100, 2000, 700, 50,
+                key="m_fuel_price", on_change=_mark_dirty)
+            ss.m_full_t = ss.m_full
+            st.toggle("Show the full voyage history", key="m_full_t",
+                      on_change=_on_full)
+    mode_override = _MODES.get(mode_label, "Auto")
 
     ss.m_dirty = False
     st.fragment(run_every=1.0 if ss.m_playing else None)(_live)(

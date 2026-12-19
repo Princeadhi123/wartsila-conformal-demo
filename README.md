@@ -9,6 +9,14 @@ adapts advisory verbosity to alert pressure.
   naval frigate replay voyage (1 = healthy).
 - **Finnish residual-load forecasting**: 3 h-ahead forecasts used for
   fast reserve sizing.
+- **Noise stress test**: synthetic sensor noise, transmitter drift and
+  frozen grid feeds injected into both use cases, to show what still
+  holds when the data gets messy.
+
+The app has six pages: Overview, Marine console, Energy console,
+Validation, Noise stress test and Pilot. Replay settings (advisory
+mode, concurrent alerts, fuel price, replay window) sit in each
+console's **Settings** menu.
 
 ## Demo
 
@@ -42,6 +50,8 @@ python -m streamlit run app/app.py --server.port 8501
 
 then open <http://localhost:8501>. The prebuilt pipeline artifacts are
 already in `artifacts/` — no regeneration is needed to run the demo.
+To rebuild them from the raw data, run `python scripts/run_pipeline.py`
+(a few minutes; add `--skip-noise` to leave out the stress test).
 
 Tests: `python -m pytest tests -q`.
 
@@ -83,6 +93,10 @@ other OpenAI-compatible server.
 - Marine sensor noise is injected synthetically and the knowledge base
   is written for this demo — no Wärtsilä proprietary or manufacturer
   data is used anywhere.
+- The noise stress test is a seeded, stylised model of field data
+  problems (noise up to 8× instrument level, ±0.5–2% offsets on one
+  sensor, six weeks of frozen and noisy grid feeds), not measured field
+  data. Rebuild it alone with `python -m uaagent.noise` from `src/`.
 - Fast-start unit size and fuel prices are illustrative UI inputs, not
   measurements.
 - This is a research demonstration, not a production safety system;

@@ -1,6 +1,76 @@
+[server]
+# serves app/static/ (bundled fonts) at app/static/... so the demo stays offline
+enableStaticServing = true
+
+[client]
+# no developer chrome (Deploy button, menu) in front of an audience
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+# A high-performance-HMI palette: quiet slate surfaces and grey ink, with colour
+# spent on states that need attention (amber watch, red confirmed) and on the
+# uncertainty band. Orange is the brand accent for controls only.
 [theme]
 base = "dark"
 primaryColor = "#FF7A1A"
-backgroundColor = "#0B1B2B"
-secondaryBackgroundColor = "#12283D"
-textColor = "#E8EEF4"
+backgroundColor = "#0C1722"
+secondaryBackgroundColor = "#111F2C"
+textColor = "#E7EDF3"
+borderColor = "#22344A"
+showWidgetBorder = true
+baseRadius = "6px"
+buttonRadius = "6px"
+linkColor = "#8DBFF0"
+codeBackgroundColor = "#111F2C"
+dataframeBorderColor = "#1E2E3D"
+dataframeHeaderBackgroundColor = "#111F2C"
+redColor = "#EF5350"
+orangeColor = "#F2A93B"
+yellowColor = "#F2A93B"
+blueColor = "#4C9BE8"
+greenColor = "#3DD68C"
+grayColor = "#93A4B5"
+chartCategoricalColors = ["#4C9BE8", "#93A4B5", "#F2A93B", "#EF5350"]
+font = "Barlow, sans-serif"
+headingFont = "Barlow Semi Condensed, Barlow, sans-serif"
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+headingFontSizes = ["2rem", "1.375rem", "1.125rem", "1rem", "0.9375rem", "0.875rem"]
+baseFontSize = 16
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/barlow-latin-400-normal.woff2"
+weight = 400
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/barlow-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/barlow-latin-500-normal.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow"
+url = "app/static/fonts/barlow-latin-600-normal.woff2"
+weight = 600
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/fonts/barlow-semi-condensed-latin-500-normal.woff2"
+weight = 500
+style = "normal"
+
+[[theme.fontFaces]]
+family = "Barlow Semi Condensed"
+url = "app/static/fonts/barlow-semi-condensed-latin-600-normal.woff2"
+weight = 600
+style = "normal"

@@ -40,11 +40,21 @@ N_STEPS = 720
 ALPHA_GRID = [0.05, 0.10, 0.15, 0.20, 0.30, 0.40, 0.50]
 
 
-def add_noise(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+def noise_draws(df: pd.DataFrame, rng: np.random.Generator) -> dict[str, np.ndarray]:
+    """One standard-normal draw per row for every noisy sensor, in NOISE_REL order."""
+    return {col: rng.standard_normal(len(df)) for col in NOISE_REL}
+
+
+def apply_noise(df: pd.DataFrame, z: dict[str, np.ndarray], scale: float = 1.0) -> pd.DataFrame:
+    """Relative sensor noise: x * (1 + scale * NOISE_REL[col] * z[col]); scale 1 = instrument class."""
     out = df.copy()
     for col, rel in NOISE_REL.items():
-        out[col] = df[col] * (1 + rel * rng.standard_normal(len(df)))
+        out[col] = df[col] * (1 + scale * rel * z[col])
     return out
+
+
+def add_noise(df: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
+    return apply_noise(df, noise_draws(df, rng))
 
 
 def make_voyage(rng: np.random.Generator) -> pd.DataFrame:
@@ -84,6 +94,27 @@ def predict_ensemble(ens: list, X: pd.DataFrame) -> tuple[np.ndarray, np.ndarray
     models, y_mean, y_std = ens
     preds = np.stack([m.predict(X) * y_std + y_mean for m in models])
     return preds.mean(axis=0), preds.std(axis=0)
+
+
+def fit_health_model(train: pd.DataFrame, sig: pd.DataFrame, target: str):
+    """Ensemble point estimate plus a difficulty model sigma(x) learned on a disjoint split.
+
+    Returns (predict, sigma_floor) where predict(df) -> (mu, sigma).
+    """
+    ens = fit_ensemble(train[MARINE_FEATURES], train[target])
+    mu_s, sd_s = predict_ensemble(ens, sig[MARINE_FEATURES])
+    sig_model = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=15, min_child_samples=30,
+                                  random_state=SEED, verbose=-1)
+    feat_s = sig[MARINE_FEATURES].assign(ens_sd=sd_s)
+    sig_model.fit(feat_s, np.abs(sig[target] - mu_s))
+    floor = float(np.quantile(np.abs(sig[target] - mu_s), 0.05))
+
+    def predict(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
+        mu, sd = predict_ensemble(ens, df[MARINE_FEATURES])
+        sigma = np.maximum(sig_model.predict(df[MARINE_FEATURES].assign(ens_sd=sd)), floor)
+        return mu, sigma
+
+    return predict, floor
 
 
 def episodes(flag: np.ndarray, persist: int = PERSIST) -> np.ndarray:
@@ -140,19 +171,8 @@ def run() -> dict:
 
     for target in ["kMc", "kMt"]:
         thr = THRESHOLDS[target]
-        ens = fit_ensemble(train[MARINE_FEATURES], train[target])
-        # difficulty model: expected |residual| learned on a disjoint split
-        mu_s, sd_s = predict_ensemble(ens, sig[MARINE_FEATURES])
-        sig_model = lgb.LGBMRegressor(n_estimators=300, learning_rate=0.05, num_leaves=15, min_child_samples=30,
-                                      random_state=SEED, verbose=-1)
-        feat_s = sig[MARINE_FEATURES].assign(ens_sd=sd_s)
-        sig_model.fit(feat_s, np.abs(sig[target] - mu_s))
-        floor = float(np.quantile(np.abs(sig[target] - mu_s), 0.05))
-
-        def predict(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray]:
-            mu, sd = predict_ensemble(ens, df[MARINE_FEATURES])
-            sigma = np.maximum(sig_model.predict(df[MARINE_FEATURES].assign(ens_sd=sd)), floor)
-            return mu, sigma
+        # ensemble + difficulty model: expected |residual| learned on a disjoint split
+        predict, floor = fit_health_model(train, sig, target)
 
         mu_c, s_c = predict(cal)
         sc_split = cp.split_scores(cal[target], mu_c)

@@ -1,111 +1,95 @@
-"""Page 5 — Pilot proposal."""
+"""Page 6 — Pilot proposal."""
 from __future__ import annotations
 
 import streamlit as st
 
 import common as C
 
+# A real sequence: one phase per project year.
 _PHASES = [
-    ("Phase 1 — Ideation & data mapping",
-     "Pick one subsystem where alert fatigue hurts — e.g. engine telemetry "
-     "or hybrid grid balancing. Map data availability, label a small set of "
-     "historical events, and agree the decision points the agent should "
-     "support."),
-    ("Phase 2 — Prototyping on CSC/LUMI",
-     "Multi-model ensembles with conformal calibration trained on the "
-     "chosen subsystem on academic HPC, so no production environment is "
-     "touched. Offline evaluation against the held-out history."),
-    ("Phase 3 — Validation in a simulated operator environment",
+    ("Year 1", "Ideation and data mapping",
+     "Pick one subsystem where alert fatigue hurts, such as engine telemetry "
+     "or hybrid grid balancing. Map the data, label a small set of historical "
+     "events and agree the decisions the agent should support."),
+    ("Year 2", "Prototyping on CSC and LUMI",
+     "Train calibrated multi-model ensembles for that subsystem on academic "
+     "HPC, so no production environment is touched. Evaluate offline against "
+     "the held-out history."),
+    ("Year 3", "Validation in a simulated operator environment",
      "Replay realistic operations with operators in the loop. Measure "
-     "decision speed and accuracy with and without calibrated uncertainty "
-     "and grounded advisories."),
+     "decision speed and accuracy with and without calibrated uncertainty and "
+     "grounded advisories, then transfer the method."),
 ]
 
 _COMPARISON = [
     ("Prediction data",
-     "Public naval-propulsion simulator (UCI CBM dataset)",
+     "Public naval-propulsion simulator (UCI condition-based maintenance set)",
      "Historical operational data under NDA"),
     ("Energy data",
-     "Open Power System Data, Finland — public residual load",
-     "Real balancing / telemetry feeds"),
+     "Open Power System Data, Finnish residual load",
+     "Real balancing and telemetry feeds"),
+    ("Data quality",
+     "Synthetic noise, sensor drift and frozen feeds (Noise stress test page)",
+     "The faults the fleet actually sees, labelled from maintenance records"),
     ("Knowledge base",
-     "Synthetic documents from general engineering practice",
+     "Synthetic documents written from general engineering practice",
      "Real manuals, procedures and maintenance logs"),
     ("Advisory generator",
-     "Deterministic extractive composer (+ optional LLM endpoint)",
-     "Evaluated LLM ensemble with the same grounding contract"),
+     "Deterministic extractive composer, with an optional LLM endpoint",
+     "An evaluated LLM ensemble under the same grounding contract"),
     ("Evaluation",
-     "Replay voyage / replay grid — no operator",
+     "Replayed voyage and replayed grid, no operator",
      "Shadow-mode evaluation with operators"),
 ]
 
 _NEEDS = [
-    "One historical dataset for the chosen subsystem (telemetry, alarms or "
-    "dispatch logs).",
-    "A domain contact who can sanity-check findings — a few hours a month.",
-    "An NDA — the university has a standard template ready.",
+    "One historical dataset for the chosen subsystem: telemetry, alarms or "
+    "dispatch logs.",
+    "A domain contact who can sanity-check findings, a few hours a month.",
+    "An NDA. The university has a standard template ready.",
 ]
 
 _QUESTIONS = [
-    "Which subsystem hurts most from alert fatigue today?",
-    "What alert-precision level would operators actually trust?",
+    "Which subsystem suffers most from alert fatigue today?",
+    "What alert precision would operators actually trust?",
     "Where do remote-operations engineers lose the most time right now?",
 ]
 
 
+def _list(items: list[str]) -> str:
+    return "<ul class='ua-list'>" + "".join(f"<li>{C.esc(i)}</li>" for i in items) + "</ul>"
+
+
 def show() -> None:
-    st.title("Pilot proposal")
+    C.page_header(
+        "Pilot proposal",
+        "Uncertainty-aware AI decision agents for real-time marine and energy "
+        "operations: from this public-data prototype to a scoped three-year "
+        "pilot.")
+
+    steps = "".join(
+        f'<div class="ua-step"><div class="ua-step-n">{C.esc(n)}</div>'
+        f'<div class="ua-step-t">{C.esc(t)}</div>'
+        f'<div class="ua-step-b">{C.esc(b)}</div></div>'
+        for n, t, b in _PHASES)
+    st.markdown(f'<div class="ua-steps">{steps}</div>', unsafe_allow_html=True)
+
+    C.section("This demo and a pilot")
+    C.table(["", "In this demo", "In a pilot"],
+            [[a, C.esc(b), C.esc(c)] for a, b, c in _COMPARISON],
+            align="lll")
+
+    left, right = st.columns(2, gap="large")
+    with left:
+        C.section("What we would need")
+        st.markdown(_list(_NEEDS), unsafe_allow_html=True)
+    with right:
+        C.section("Questions for today")
+        st.markdown(_list(_QUESTIONS), unsafe_allow_html=True)
+
     st.markdown(
-        "**Uncertainty-Aware AI Decision Agents for Real-Time Marine and "
-        "Energy Operations** — from public-data prototype to a scoped pilot."
-    )
-
-    st.subheader("Three phases")
-    cols = st.columns(3)
-    for col, (title, body) in zip(cols, _PHASES):
-        col.markdown(
-            f'<div style="background:{C.COLORS["band"]};border:1px solid '
-            f'{C.COLORS["band_line"]}44;border-radius:8px;padding:14px 16px;'
-            f'min-height:170px"><b>{title}</b><br><br>{body}</div>',
-            unsafe_allow_html=True,
-        )
-
-    st.subheader("3-year timeline")
-    t1, t2, t3 = st.columns(3)
-    t1.markdown("**Year 1**\n\nData mapping and solution architecture.")
-    t2.markdown("**Year 2**\n\nPrototyping on CSC/LUMI with multi-model "
-                "ensembles.")
-    t3.markdown("**Year 3**\n\nValidation in a simulated operator "
-                "environment and tech transfer.")
-
-    st.subheader("In this demo vs in a pilot")
-    rows = "".join(
-        f"<tr><td style='padding:6px 10px'><b>{a}</b></td>"
-        f"<td style='padding:6px 10px'>{b}</td>"
-        f"<td style='padding:6px 10px'>{c}</td></tr>"
-        for a, b, c in _COMPARISON
-    )
-    st.markdown(
-        "<table style='width:100%;border-collapse:collapse'>"
-        "<tr><th style='text-align:left;padding:6px 10px'>Aspect</th>"
-        "<th style='text-align:left;padding:6px 10px'>In this demo</th>"
-        "<th style='text-align:left;padding:6px 10px'>"
-        "In a pilot with the partner</th></tr>"
-        + rows + "</table>",
-        unsafe_allow_html=True,
-    )
-
-    st.subheader("What we would need")
-    for n in _NEEDS:
-        st.markdown(f"- {n}")
-
-    st.subheader("Open questions for discussion")
-    for q in _QUESTIONS:
-        st.markdown(f"- {q}")
-
-    st.divider()
-    st.markdown(
-        "**Prince Das Adhikary** — Doctoral Researcher, Turku Research "
-        "Institute for Learning Analytics, University of Turku"
-    )
+        '<div class="ua-contact"><div class="ua-step-t">Prince Das Adhikary</div>'
+        '<div class="ua-step-b">Doctoral Researcher, Turku Research Institute for '
+        'Learning Analytics, University of Turku</div></div>',
+        unsafe_allow_html=True)
     C.footer()

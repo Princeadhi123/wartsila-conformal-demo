@@ -51,7 +51,8 @@ def _run_advisory(root):
 
 
 @pytest.mark.parametrize("page", [
-    "page_overview", "page_marine", "page_energy", "page_trust", "page_pilot",
+    "page_overview", "page_marine", "page_energy", "page_trust", "page_noise",
+    "page_pilot",
 ])
 def test_page_renders(page):
     at = AppTest.from_function(
@@ -97,3 +98,25 @@ def test_advisory_fallback_warning_and_caption(monkeypatch):
         and "original request; cached results reuse this timing" in c
         for c in captions
     )
+
+
+def test_noise_page_controls_update_the_readouts():
+    """Noise level and calibration controls re-render the marine readouts."""
+    import json
+
+    nm = json.loads((ROOT / "artifacts" / "noise_metrics.json").read_text())
+    stale8 = next(r for r in nm["marine"]["targets"]["kMc"]["test"]["stale"]
+                  if r["level"] == 8.0)
+    expected = f"{stale8['coverage'] * 100:.1f}%"
+
+    at = AppTest.from_function(
+        _run_page, kwargs={"mod_name": "page_noise", "root": str(ROOT)})
+    at.run(timeout=180)
+    assert not at.exception, at.exception
+    next(w for w in at.select_slider if w.key == "n_level").set_value(8.0).run()
+    next(w for w in at.button_group if w.key == "n_scen").set_value("stale").run()
+    assert not at.exception, at.exception
+    assert at.session_state["n_level"] == 8.0
+    assert at.session_state["n_scen"] == "stale"
+    assert any(expected in m.value and "Interval coverage" in m.value
+               for m in at.markdown)
