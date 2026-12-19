@@ -309,6 +309,15 @@ def _live(df, alerts, metrics, window):
                     'twice as likely as usual to exceed committed capacity, '
                     'Confirmed at three times. Also flags uncertain forecasts.</p>'
                     + feed, unsafe_allow_html=True)
+        st.markdown(
+            '<div class="ua-panel-h ua-sep">Conventional alarms</div>'
+            '<p class="ua-panel-s">None to show: committed capacity is the '
+            'median forecast plus a fixed reserve, so the point estimate can '
+            'never exceed it. The conventional baseline here is that fixed '
+            f'reserve (left, lower chart). It left '
+            f'{C.pct(fix["shortfall_frequency"])} of 2019–2020 hours short, '
+            f'against {C.pct(dyn["shortfall_frequency"])} for the recommended '
+            'reserve.</p>', unsafe_allow_html=True)
         why_mode = ("set by hand in Settings" if by_hand else
                     f"operator load {score:.2f}")
         st.markdown(f'<div class="ua-panel-h ua-sep">Advisory</div>'
