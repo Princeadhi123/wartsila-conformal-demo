@@ -5,6 +5,8 @@ enableStaticServing = true
 [client]
 # no developer chrome (Deploy button, menu) in front of an audience
 toolbarMode = "minimal"
+# a public link must never show tracebacks or server paths
+showErrorDetails = "none"
 
 [browser]
 gatherUsageStats = false

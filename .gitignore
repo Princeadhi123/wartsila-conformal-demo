@@ -13,3 +13,6 @@ __pycache__/
 
 # rendered video work files (scripts/video/build.sh)
 build/
+
+# private meeting documents - keep out of the public repository
+Doc shared/
